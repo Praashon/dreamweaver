@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#ea580c"/>
+
+  <!-- book mark -->
+  <g transform="translate(100 150)">
+    <rect width="88" height="88" rx="20" fill="#ea580c"/>
+    <path d="M44 26c-5-4-12-5-19-3.6v32c7-1.4 14-.4 19 3.6 5-4 12-5 19-3.6v-32C56 21 49 22 44 26z" fill="#fff"/>
+    <path d="M44 26v32" stroke="#ea580c" stroke-width="3.4"/>
+  </g>
+
+  <text x="100" y="320" font-family="Poppins, Segoe UI, sans-serif" font-size="66" font-weight="700" fill="#1c1917">Understand what your</text>
+  <text x="100" y="400" font-family="Poppins, Segoe UI, sans-serif" font-size="66" font-weight="700" fill="#ea580c">dreams are telling you</text>
+  <text x="100" y="470" font-family="Poppins, Segoe UI, sans-serif" font-size="26" fill="#57534e">Write a dream in your own words. Get a clear,</text>
+  <text x="100" y="506" font-family="Poppins, Segoe UI, sans-serif" font-size="26" fill="#57534e">plain-English reading and a private journal.</text>
+
+  <text x="100" y="580" font-family="Poppins, Segoe UI, sans-serif" font-size="20" font-weight="600" fill="#1c1917">Dreamweaver</text>
+</svg>

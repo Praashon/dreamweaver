@@ -1,0 +1,292 @@
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import { withDeadline } from "../src/lib/ai/deadline";
+import { generateInterpretation } from "../src/lib/ai/generate";
+import {
+  getFreeModels,
+  getCandidateModels,
+  markModelHealthy,
+} from "../src/lib/ai/openrouter-models";
+
+const originalFetch = globalThis.fetch;
+const fixture = {
+  title: "A flooded city",
+  summary: "A changing situation.",
+  reading: ["The water reflects uncertainty."],
+  emotions: [{ emoji: "🤔", label: "curious", intensity: 60 }],
+  symbols: [{ name: "water", meaning: "Change", element: "water" }],
+};
+const options = {
+  apiKey: "test-key",
+  provider: "openrouter" as const,
+  description: "I was flying over a flooded city.",
+  lens: "general" as const,
+};
+const ids = [
+  "openrouter/free",
+  "test/a:free",
+  "test/b:free",
+  "test/c:free",
+  "test/d:free",
+];
+const catalog = ids.map((id) => ({
+  id,
+  pricing: { prompt: "0", completion: "0" },
+  architecture: { output_modalities: ["text"] },
+  supported_parameters: ["response_format"],
+}));
+function completion(model = "test/actual:free") {
+  return Response.json({
+    model,
+    choices: [
+      { message: { content: JSON.stringify(fixture) }, finish_reason: "stop" },
+    ],
+  });
+}
+async function setup(
+  handler: (
+    body: Record<string, unknown>,
+    init: RequestInit,
+  ) => Promise<Response> | Response,
+  models = catalog,
+) {
+  for (const id of ids) markModelHealthy(id);
+  globalThis.fetch = async (input, init) =>
+    String(input).endsWith("/models")
+      ? Response.json({ data: models })
+      : handler(JSON.parse(String(init?.body)), init!);
+  await getFreeModels(true);
+}
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
+
+test("unavailable saved model falls back, records actual model, and keeps automatic routing", async () => {
+  const attempted: string[] = [];
+  await setup((body) => {
+    attempted.push(String(body.model));
+    if (body.model === "test/a:free")
+      return Response.json(
+        { error: { message: "No endpoints" } },
+        { status: 404 },
+      );
+    assert.deepEqual(body.provider, {
+      sort: "latency",
+      max_price: { prompt: 0, completion: 0 },
+    });
+    assert.deepEqual(body.reasoning, { enabled: false });
+    return completion();
+  });
+  const result = await generateInterpretation({
+    ...options,
+    model: "test/a:free",
+  });
+  assert.deepEqual(attempted, ["test/a:free", "openrouter/free"]);
+  assert.equal(result.model, "test/actual:free");
+  assert.equal(result.preferenceModel, "openrouter/free");
+  assert.match(result.failoverNotice!, /test\/actual:free/);
+  assert.ok(
+    !(await getCandidateModels("test/a:free")).candidates.some(
+      (m) => m.id === "test/a:free",
+    ),
+  );
+});
+
+test("retired saved models are replaced immediately and the switch is reported", async () => {
+  const attempted: string[] = [];
+  await setup((body) => {
+    attempted.push(String(body.model));
+    return completion();
+  });
+  const result = await generateInterpretation({
+    ...options,
+    model: "retired/model:free",
+  });
+  assert.deepEqual(attempted, ["openrouter/free"]);
+  assert.ok(result.failoverNotice);
+});
+
+test("invalid structured output retries the next model", async () => {
+  let calls = 0;
+  await setup(() =>
+    ++calls === 1
+      ? Response.json({ choices: [{ message: { content: "{}" } }] })
+      : completion(),
+  );
+  const result = await generateInterpretation(options);
+  assert.equal(calls, 2);
+  assert.equal(result.interpretation.title, fixture.title);
+});
+
+test("HTTP 200 generation errors are recognized and can fall back", async () => {
+  let calls = 0;
+  await setup(() =>
+    ++calls === 1
+      ? Response.json({ error: { code: 429, message: "Rate limited" } })
+      : completion(),
+  );
+  await generateInterpretation(options);
+  assert.equal(calls, 2);
+});
+
+test("invalid API keys fail immediately without trying every model", async () => {
+  let calls = 0;
+  await setup(() => {
+    calls++;
+    return Response.json(
+      { error: { message: "Invalid key" } },
+      { status: 401 },
+    );
+  });
+  await assert.rejects(
+    generateInterpretation(options),
+    /rejected your API key/,
+  );
+  assert.equal(calls, 1);
+});
+
+test("all rate-limited models stop after three attempts", async () => {
+  let calls = 0;
+  await setup(() => {
+    calls++;
+    return Response.json(
+      { error: { message: "Rate limited" } },
+      { status: 429 },
+    );
+  });
+  await assert.rejects(generateInterpretation(options), /account-wide limits/);
+  assert.equal(calls, 3);
+});
+
+test("a stalled provider is aborted at 20 seconds and the next model runs", async (t) => {
+  let calls = 0;
+  let firstSignal: AbortSignal | undefined;
+  let started!: () => void;
+  const firstStarted = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  await setup((_body, init) => {
+    calls++;
+    if (calls > 1) return completion();
+    firstSignal = init.signal!;
+    started();
+    return new Promise<Response>((_resolve, reject) => {
+      init.signal!.addEventListener(
+        "abort",
+        () => reject(init.signal!.reason),
+        { once: true },
+      );
+    });
+  });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const pending = generateInterpretation(options);
+  await firstStarted;
+  t.mock.timers.tick(20_001);
+  const result = await pending;
+  assert.equal(firstSignal?.aborted, true);
+  assert.equal(calls, 2);
+  assert.equal(result.model, "test/actual:free");
+  t.mock.timers.reset();
+});
+
+test("cancelling a request aborts the provider and prevents another attempt", async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  await setup((_body, init) => {
+    calls++;
+    return new Promise<Response>((_resolve, reject) => {
+      init.signal!.addEventListener(
+        "abort",
+        () => reject(init.signal!.reason),
+        { once: true },
+      );
+      controller.abort();
+    });
+  });
+  await assert.rejects(
+    generateInterpretation({ ...options, signal: controller.signal }),
+    { name: "AbortError" },
+  );
+  assert.equal(calls, 1);
+});
+
+test("deadline bounds even a task that ignores cancellation", async () => {
+  let signal: AbortSignal | undefined;
+  await assert.rejects(
+    withDeadline((s) => {
+      signal = s;
+      return new Promise(() => {});
+    }, 5),
+    { name: "TimeoutError" },
+  );
+  assert.equal(signal?.aborted, true);
+});
+
+test("catalog failure retains last known models and does not rescan on every request", async () => {
+  await setup(() => completion());
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    throw new Error("offline");
+  };
+  const failed = await getFreeModels(true);
+  assert.equal(failed.stale, true);
+  assert.ok(failed.models.some((m) => m.id === "test/a:free"));
+  await getFreeModels();
+  await getCandidateModels();
+  assert.equal(calls, 1);
+});
+
+test("catalog excludes paid free-suffix models and non-text models", async () => {
+  await setup(
+    () => completion(),
+    [
+      ...catalog,
+      {
+        ...catalog[1],
+        id: "paid/model:free",
+        pricing: { prompt: "1", completion: "1" },
+      },
+      {
+        ...catalog[1],
+        id: "image/model:free",
+        architecture: { output_modalities: ["image"] },
+      },
+    ],
+  );
+  const { models } = await getFreeModels();
+  assert.ok(
+    !models.some((m) => m.id.startsWith("paid/") || m.id.startsWith("image/")),
+  );
+});
+
+test("database save failures do not generate another reading", async () => {
+  process.env.DATABASE_URL = "postgresql://test:test@example.test/test";
+  process.env.OPENROUTER_API_KEY = "test-key";
+  const { interpretAndSaveDream } = await import("../src/lib/ai/engine");
+  let calls = 0;
+  let inserts = 0;
+  await setup(() => {
+    calls++;
+    return completion();
+  });
+  const database = {
+    select: () => ({
+      from: () => ({ where: () => ({ limit: async () => [] }) }),
+    }),
+    insert: () => ({
+      values: async () => {
+        inserts++;
+        throw new Error("Database unavailable");
+      },
+    }),
+  } as unknown as NonNullable<
+    Parameters<typeof interpretAndSaveDream>[0]["database"]
+  >;
+  await assert.rejects(
+    interpretAndSaveDream({ ...options, userId: "test-user", database }),
+    /Database unavailable/,
+  );
+  assert.equal(calls, 1);
+  assert.equal(inserts, 1);
+});

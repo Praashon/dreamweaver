@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── Palette ─────────────────────────
+   Light: white surfaces, warm stone ink, orange primary.
+   Dark:  blackish stone surfaces, warm light ink, orange primary.
+   Flat and professional: solid colors only, no gradients.      */
+
+:root {
+  --background: #ffffff;
+  --foreground: #1c1917;
+
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+
+  --primary: #ea580c;
+  --primary-foreground: #ffffff;
+
+  --secondary: #1c1917;
+  --secondary-foreground: #ffffff;
+
+  --muted: #f5f5f4;
+  --muted-foreground: #57534e;
+
+  --accent: #c2410c;
+  --accent-foreground: #ffffff;
+
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+
+  --border: #e7e5e4;
+  --input: #d6d3d1;
+  --ring: #ea580c;
+
+  --primary-soft: rgba(234, 88, 12, 0.1);
+  --primary-softer: rgba(234, 88, 12, 0.06);
+  --shadow-soft: rgba(28, 25, 23, 0.08);
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #121110;
+  --foreground: #fafaf9;
+
+  --card: #1c1a19;
+  --card-foreground: #fafaf9;
+  --popover: #1c1a19;
+  --popover-foreground: #fafaf9;
+
+  --primary: #f97316;
+  --primary-foreground: #1c1917;
+
+  --secondary: #fafaf9;
+  --secondary-foreground: #1c1917;
+
+  --muted: #292524;
+  --muted-foreground: #a8a29e;
+
+  --accent: #fb923c;
+  --accent-foreground: #1c1917;
+
+  --destructive: #f87171;
+  --destructive-foreground: #1c1917;
+
+  --border: #2e2b29;
+  --input: #3b3735;
+  --ring: #f97316;
+
+  --primary-soft: rgba(249, 115, 22, 0.14);
+  --primary-softer: rgba(249, 115, 22, 0.08);
+  --shadow-soft: rgba(0, 0, 0, 0.4);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-poppins), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.5rem);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+/* ───────────────────── utilities ───────────────────── */
+
+.font-display {
+  letter-spacing: -0.01em;
+}
+
+/* flat card: solid surface, quiet border, soft shadow on hover */
+.card-flat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.card-flat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -12px var(--shadow-soft);
+}
+
+/* error notice entrance */
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.notice-in {
+  animation: notice-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
