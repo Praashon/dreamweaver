@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Noto_Sans_Devanagari, Poppins } from "next/font/google";
-import Script from "next/script";
 import type { ReactNode } from "react";
 import {
   ThemeProvider,
-  THEME_BOOT_SCRIPT,
+  THEME_COOKIE,
+  type Theme,
 } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -30,10 +31,15 @@ const devanagari = Noto_Sans_Devanagari({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
+  const siteUrl =
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "http://localhost:3000");
   return {
-    metadataBase: new URL(
-      process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
-    ),
+    metadataBase: new URL(siteUrl),
     title: {
       default: t("meta.title"),
       template: "%s · Dreamweaver",
@@ -62,17 +68,20 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const { locale } = await getT();
+  const [{ locale }, cookieStore] = await Promise.all([getT(), cookies()]);
+  const initialTheme: Theme =
+    cookieStore.get(THEME_COOKIE)?.value === "dark" ? "dark" : "light";
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className={initialTheme === "dark" ? "dark" : undefined}
+      suppressHydrationWarning
+    >
       <body
         className={`${poppins.variable} ${devanagari.variable} font-sans min-h-screen`}
       >
-        <Script id="theme-boot" strategy="beforeInteractive">
-          {THEME_BOOT_SCRIPT}
-        </Script>
         <I18nProvider locale={locale}>
-        <ThemeProvider>
+        <ThemeProvider initialTheme={initialTheme}>
           <div className="relative flex min-h-screen flex-col">
             <SiteHeader />
             <main className="flex-1">{children}</main>

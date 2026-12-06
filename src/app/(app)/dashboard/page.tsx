@@ -92,7 +92,7 @@ export default async function DashboardPage() {
           <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             {renderRich(locale, "dash.welcome", {
               name: (
-                <span className="text-gold-gradient">
+                <span className="text-primary">
                   {user.name?.split(" ")[0] ?? t("dash.fallbackName")}
                 </span>
               ),
