@@ -7,9 +7,11 @@ import {
   ArrowRight,
   BookOpen,
   Loader2,
+  Lock,
   MailCheck,
   Mail,
   ShieldCheck,
+  UserPlus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,9 +19,11 @@ import { Input, Label } from "@/components/ui/input";
 import { authClient, useSession } from "@/lib/auth/client";
 import { getAuthCallbackURLs, getAuthRedirect } from "@/lib/auth/redirect";
 import { useI18n } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
 
 type Step = "email" | "code" | "link";
-type EmailMethod = "link" | "code";
+type AuthMode = "signIn" | "signUp";
+type EmailMethod = "password" | "link" | "code";
 const magicLinkEnabled =
   process.env.NEXT_PUBLIC_NEON_AUTH_MAGIC_LINK_ENABLED === "true";
 
@@ -82,14 +86,15 @@ function SignInForm() {
   const requestInFlight = useRef(false);
 
   const [step, setStep] = useState<Step>("email");
+  const [mode, setMode] = useState<AuthMode>("signIn");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [emailMethod, setEmailMethod] = useState<EmailMethod>(
-    magicLinkEnabled ? "link" : "code",
-  );
+  const [emailMethod, setEmailMethod] = useState<EmailMethod>("password");
   const [formError, setFormError] = useState<string | null>(null);
   const busy = sending || verifying || googleLoading;
   const callbackError = searchParams.get("error");
@@ -107,7 +112,71 @@ function SignInForm() {
     toast.error(message);
   }
 
-  async function sendEmail() {
+  async function submitPassword() {
+    if (requestInFlight.current) return;
+    const address = email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
+      toast.error(t("auth.invalidEmail"));
+      return;
+    }
+    if (mode === "signUp" && !name.trim()) {
+      toast.error(t("auth.nameRequired"));
+      return;
+    }
+    if (password.length < 8) {
+      toast.error(t("auth.passwordShort"));
+      return;
+    }
+    requestInFlight.current = true;
+    setFormError(null);
+    setSending(true);
+    try {
+      const callbackURL = getAuthCallbackURLs(
+        window.location.origin,
+        redirectTo,
+      ).callbackURL;
+      if (mode === "signUp") {
+        const { data, error } = await authClient.signUp.email({
+          email: address,
+          password,
+          name: name.trim(),
+          callbackURL,
+        });
+        if (error) {
+          showError(error, t("auth.signUpFail"));
+          return;
+        }
+        if (!data?.token) {
+          toast.success(t("auth.signUpVerify"));
+          setMode("signIn");
+          setPassword("");
+          return;
+        }
+      } else {
+        const { error } = await authClient.signIn.email({
+          email: address,
+          password,
+          callbackURL,
+        });
+        if (error) {
+          showError(error, t("auth.signInFail"));
+          return;
+        }
+      }
+      // A full navigation avoids reusing an unauthenticated Next.js router cache.
+      window.location.assign(callbackURL);
+    } catch (error) {
+      showError(
+        error,
+        mode === "signUp" ? t("auth.signUpFail") : t("auth.signInFail"),
+      );
+    } finally {
+      setSending(false);
+      requestInFlight.current = false;
+    }
+  }
+
+  async function sendEmail(targetMethod: "link" | "code" = emailMethod === "link" ? "link" : "code") {
     if (requestInFlight.current) return;
     const address = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
@@ -119,7 +188,7 @@ function SignInForm() {
     setSending(true);
     try {
       const result =
-        emailMethod === "link"
+        targetMethod === "link"
           ? await authClient.signIn.magicLink({
               email: address,
               ...getAuthCallbackURLs(window.location.origin, redirectTo),
@@ -134,9 +203,9 @@ function SignInForm() {
       }
       setEmail(address);
       setCode("");
-      setStep(emailMethod);
+      setStep(targetMethod);
       toast.success(
-        emailMethod === "link" ? t("auth.sentLink") : t("auth.sentCode"),
+        targetMethod === "link" ? t("auth.sentLink") : t("auth.sentCode"),
       );
     } catch (error) {
       showError(error, t("auth.sendFailNetwork"));
@@ -264,8 +333,32 @@ function SignInForm() {
           )}
           {step === "email" ? (
             <>
+              <div className="mb-5 grid grid-cols-2 rounded-lg border border-border bg-muted/50 p-1">
+                {(["signIn", "signUp"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setMode(tab);
+                      setFormError(null);
+                    }}
+                    className={cn(
+                      "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                      mode === tab
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {tab === "signIn"
+                      ? t("auth.tabSignIn")
+                      : t("auth.tabSignUp")}
+                  </button>
+                ))}
+              </div>
+
               <h2 className="font-display text-2xl font-semibold tracking-tight">
-                {t("auth.title")}
+                {mode === "signUp" ? t("auth.signUpTitle") : t("auth.title")}
               </h2>
               <p className="mt-1.5 text-sm text-muted-foreground">
                 {t("auth.newHere")}
@@ -293,6 +386,21 @@ function SignInForm() {
                   <span className="h-px flex-1 bg-border" />
                 </div>
 
+                {mode === "signUp" && (
+                  <>
+                    <Label htmlFor="name">{t("auth.nameLabel")}</Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder={t("auth.namePlaceholder")}
+                      value={name}
+                      disabled={busy}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </>
+                )}
+
                 <Label htmlFor="email">{t("auth.emailLabel")}</Label>
                 <Input
                   id="email"
@@ -302,42 +410,130 @@ function SignInForm() {
                   value={email}
                   disabled={busy}
                   onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && void sendEmail()}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    if (mode === "signIn" && emailMethod !== "password") {
+                      void sendEmail();
+                    }
+                  }}
                 />
-                <Button
-                  type="button"
-                  onClick={() => void sendEmail()}
-                  disabled={busy}
-                  size="lg"
-                >
-                  {sending ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <MailCheck className="size-4" />
-                  )}
-                  {emailMethod === "link"
-                    ? t("auth.sendLink")
-                    : t("auth.sendCode")}
-                </Button>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {emailMethod === "link"
-                    ? t("auth.hintLink")
-                    : t("auth.hintCode")}
-                </p>
-                {magicLinkEnabled && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setEmailMethod(emailMethod === "link" ? "code" : "link");
-                      setFormError(null);
-                    }}
-                    className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline disabled:opacity-50"
-                  >
-                    {emailMethod === "link"
-                      ? t("auth.useCode")
-                      : t("auth.useLink")}
-                  </button>
+
+                {mode === "signUp" || emailMethod === "password" ? (
+                  <>
+                    <Label htmlFor="password">{t("auth.passwordLabel")}</Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      autoComplete={
+                        mode === "signUp" ? "new-password" : "current-password"
+                      }
+                      placeholder={t("auth.passwordPlaceholder")}
+                      value={password}
+                      disabled={busy}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onKeyDown={(e) =>
+                        e.key === "Enter" && void submitPassword()
+                      }
+                    />
+                    <Button
+                      type="button"
+                      onClick={() => void submitPassword()}
+                      disabled={busy}
+                      size="lg"
+                    >
+                      {sending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : mode === "signUp" ? (
+                        <UserPlus className="size-4" />
+                      ) : (
+                        <Lock className="size-4" />
+                      )}
+                      {mode === "signUp"
+                        ? t("auth.createAccount")
+                        : t("auth.signInPassword")}
+                    </Button>
+                    {mode === "signIn" && (
+                      <div className="flex flex-col gap-1 pt-1 text-center">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setEmailMethod("code");
+                            setFormError(null);
+                          }}
+                          className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline disabled:opacity-50"
+                        >
+                          {t("auth.useCode")}
+                        </button>
+                        {magicLinkEnabled && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setEmailMethod("link");
+                              setFormError(null);
+                            }}
+                            className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline disabled:opacity-50"
+                          >
+                            {t("auth.useLink")}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      type="button"
+                      onClick={() => void sendEmail()}
+                      disabled={busy}
+                      size="lg"
+                    >
+                      {sending ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <MailCheck className="size-4" />
+                      )}
+                      {emailMethod === "link"
+                        ? t("auth.sendLink")
+                        : t("auth.sendCode")}
+                    </Button>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {emailMethod === "link"
+                        ? t("auth.hintLink")
+                        : t("auth.hintCode")}
+                    </p>
+                    <div className="flex flex-col gap-1 text-center">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setEmailMethod("password");
+                          setFormError(null);
+                        }}
+                        className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline disabled:opacity-50"
+                      >
+                        {t("auth.usePassword")}
+                      </button>
+                      {magicLinkEnabled && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setEmailMethod(
+                              emailMethod === "link" ? "code" : "link",
+                            );
+                            setFormError(null);
+                          }}
+                          className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline disabled:opacity-50"
+                        >
+                          {emailMethod === "link"
+                            ? t("auth.useCode")
+                            : t("auth.useLink")}
+                        </button>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             </>
@@ -387,7 +583,9 @@ function SignInForm() {
                 )}
                 <button
                   type="button"
-                  onClick={() => void sendEmail()}
+                  onClick={() =>
+                    void sendEmail(step === "link" ? "link" : "code")
+                  }
                   disabled={busy}
                   className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline disabled:opacity-50"
                 >
