@@ -92,6 +92,45 @@ export const en = {
     "Write a few sentences while the memory is fresh. The reading takes under a minute.",
   "home.cta.button": "Interpret a dream",
 
+  "home.showcase.kicker": "Interactive preview",
+  "home.showcase.title": "Two lenses, one quiet space",
+  "home.showcase.subtitle":
+    "Tap a symbol in the constellation or switch between Svapna Shastra and modern psychology.",
+  "home.showcase.tabShastra": "Svapna Shastra",
+  "home.showcase.tabGeneral": "General reading",
+  "home.showcase.tapSymbol": "Tap a symbol",
+  "home.showcase.shastraBadge": "Auspicious motif",
+  "home.showcase.generalBadge": "Emotional clarity",
+  "home.showcase.shastraMeaning":
+    "In classical dream texts, calm waters and rising light point toward clarity, renewal, and steady resolve.",
+  "home.showcase.generalMeaning":
+    "Modern reading maps the imagery to your waking emotions, highlighting where calm meets transition.",
+  "home.showcase.shlokaSource": "Brihadaranyaka Upanishad 4.3.10",
+  "home.showcase.shlokaMeaning":
+    "In the dream state the mind fashions its own rivers, lamps, and paths from waking memory.",
+  "home.showcase.emotionCalm": "Calm",
+  "home.showcase.emotionCuriosity": "Curiosity",
+  "home.showcase.emotionClarity": "Clarity",
+  "home.sym.water.name": "Still Water",
+  "home.sym.water.note":
+    "Calm, clear water signals emotional settling and honest reflection.",
+  "home.sym.moon.name": "Crescent Moon",
+  "home.sym.moon.note":
+    "A gentle turning point, quiet intuition guiding a new phase.",
+  "home.sym.lamp.name": "Clay Lamp",
+  "home.sym.lamp.note":
+    "Steady awareness cutting through uncertainty and lingering doubt.",
+  "home.sym.sky.name": "Open Sky",
+  "home.sym.sky.note":
+    "Breathing room after pressure, a wider view of what comes next.",
+  "home.bento.journalKicker": "Private archive",
+  "home.bento.atlasKicker": "Elemental atlas",
+  "home.bento.vaultKicker": "Zero-knowledge vault",
+  "home.bento.vaultMeta": "AES-256-GCM",
+  "home.bento.entry1": "Lanterns along a monsoon river",
+  "home.bento.entry2": "Climbing a silent stone staircase",
+  "home.bento.entry3": "White lotus opening at dawn",
+
   // ── Dashboard ───────────────────────────────────────────────
   "dash.kicker": "Dream journal",
   "dash.welcome": "Welcome back, {name}",
@@ -110,6 +149,12 @@ export const en = {
   "dash.emptyTitle": "No dreams yet",
   "dash.emptyBody": "Tonight could be the first chapter of your journal.",
   "dash.emptyCta": "Interpret your first dream",
+  "dash.filter.all": "All",
+  "dash.filter.favorites": "Favorites",
+  "dash.filter.shastra": "Svapna Shastra",
+  "dash.filter.general": "General",
+  "dash.searchPlaceholder": "Search dreams, moods, or themes...",
+  "dash.noMatches": "No dreams match your current filter.",
 
   "danger.title": "Danger zone",
   "danger.body":
@@ -135,6 +180,7 @@ export const en = {
     "Recall it slowly: the places, the people, and how you felt. The more you share, the clearer the reading.",
   "dream.engine":
     "Reading with {provider}. Switch engines or add your own key anytime in {settings}.",
+  "dream.lensPreviewTitle": "Choose your lens when you submit",
 
   "form.nameIt": "Name it",
   "form.optional": "(optional)",
@@ -233,6 +279,8 @@ export const en = {
   "settings.body":
     "Connect Gemini, Claude, or OpenRouter with your own API key. Keys are encrypted before they are stored, and only your account can use them.",
   "settings.active": "Active engine",
+  "settings.connected": "Connected",
+  "settings.notConfigured": "Not configured",
   "settings.keyOnFile": "Key on file {hint} · encrypted",
   "settings.noKey": "No key yet, get one at {host}",
   "settings.apiKey": "API key",

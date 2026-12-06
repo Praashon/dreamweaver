@@ -89,6 +89,45 @@ export const ne: Record<MessageKey, string> = {
     "याद ताजा हुँदै केही वाक्य लेख्नुहोस्। व्याख्या आउन एक मिनेटभन्दा कम लाग्छ।",
   "home.cta.button": "सपनाको अर्थ खोल्नुहोस्",
 
+  "home.showcase.kicker": "अन्तरक्रियात्मक झलक",
+  "home.showcase.title": "दुई दृष्टिकोण, एउटै शान्त स्थान",
+  "home.showcase.subtitle":
+    "तारापुञ्जको कुनै प्रतीक छुनुहोस् वा स्वप्न शास्त्र र आधुनिक मनोविज्ञानबीच बदल्नुहोस्।",
+  "home.showcase.tabShastra": "स्वप्न शास्त्र",
+  "home.showcase.tabGeneral": "सामान्य व्याख्या",
+  "home.showcase.tapSymbol": "प्रतीक छान्नुहोस्",
+  "home.showcase.shastraBadge": "शुभ संकेत",
+  "home.showcase.generalBadge": "भावनात्मक स्पष्टता",
+  "home.showcase.shastraMeaning":
+    "शास्त्रीय स्वप्न ग्रन्थहरूमा शान्त जल र उदाउँदो प्रकाशले स्पष्टता, नवीकरण र स्थिर संकल्पको संकेत गर्छ।",
+  "home.showcase.generalMeaning":
+    "आधुनिक व्याख्याले सपनाका बिम्बलाई जागृत भावनासँग जोड्छ र परिवर्तनबीच शान्ति कहाँ छ देखाउँछ।",
+  "home.showcase.shlokaSource": "बृहदारण्यक उपनिषद् ४.३.१०",
+  "home.showcase.shlokaMeaning":
+    "स्वप्नावस्थामा मनले जागृत स्मृतिबाट आफ्नै नदी, दीप र मार्गहरू रचना गर्छ।",
+  "home.showcase.emotionCalm": "शान्ति",
+  "home.showcase.emotionCuriosity": "जिज्ञासा",
+  "home.showcase.emotionClarity": "स्पष्टता",
+  "home.sym.water.name": "स्थिर जल",
+  "home.sym.water.note":
+    "शान्त र सफा पानीले भावनात्मक सन्तुलन र इमानदार आत्मचिन्तन जनाउँछ।",
+  "home.sym.moon.name": "अर्धचन्द्र",
+  "home.sym.moon.note":
+    "एउटा शान्त मोड, जहाँ भित्री अन्तर्ज्ञानले नयाँ चरणमा डोऱ्याउँछ।",
+  "home.sym.lamp.name": "माटोको दियो",
+  "home.sym.lamp.note":
+    "अनिश्चितता र शंकालाई चिर्ने स्थिर सजगता।",
+  "home.sym.sky.name": "खुला आकाश",
+  "home.sym.sky.note":
+    "दबाबपछिको सहजता, र आगामी बाटोको फराकिलो दृष्टिकोण।",
+  "home.bento.journalKicker": "निजी संग्रह",
+  "home.bento.atlasKicker": "पञ्चतत्व नक्सा",
+  "home.bento.vaultKicker": "सुरक्षित भण्डार",
+  "home.bento.vaultMeta": "AES-256-GCM इन्क्रिप्सन",
+  "home.bento.entry1": "वर्षाको नदी किनारमा दियोहरू",
+  "home.bento.entry2": "सुनसान ढुङ्गे सिँढी उक्लँदै",
+  "home.bento.entry3": "बिहानीपख फक्रिएको सेतो कमल",
+
   // ── Dashboard ───────────────────────────────────────────────
   "dash.kicker": "सपनाको डायरी",
   "dash.welcome": "फेरि स्वागत छ, {name}",
@@ -107,6 +146,12 @@ export const ne: Record<MessageKey, string> = {
   "dash.emptyTitle": "अहिलेसम्म कुनै सपना छैन",
   "dash.emptyBody": "आजको रात तपाईंको डायरीको पहिलो अध्याय हुन सक्छ।",
   "dash.emptyCta": "पहिलो सपनाको अर्थ खोल्नुहोस्",
+  "dash.filter.all": "सबै",
+  "dash.filter.favorites": "मनपर्ने",
+  "dash.filter.shastra": "स्वप्न शास्त्र",
+  "dash.filter.general": "सामान्य",
+  "dash.searchPlaceholder": "सपना, मनोदशा वा विषय खोज्नुहोस्...",
+  "dash.noMatches": "अहिलेको छनोटसँग मिल्ने कुनै सपना भेटिएन।",
 
   "danger.title": "जोखिमपूर्ण क्षेत्र",
   "danger.body":
@@ -132,6 +177,7 @@ export const ne: Record<MessageKey, string> = {
     "बिस्तारै सम्झनुहोस्: ठाउँ, मानिस र तपाईंले कस्तो महसुस गर्नुभयो। जति धेरै बताउनुहुन्छ, व्याख्या उति स्पष्ट हुन्छ।",
   "dream.engine":
     "{provider} बाट व्याख्या हुँदै छ। इन्जिन बदल्न वा आफ्नै कुञ्जी थप्न जुनसुकै बेला {settings} मा जानुहोस्।",
+  "dream.lensPreviewTitle": "पठाउँदा आफ्नो दृष्टिकोण छान्नुहोस्",
 
   "form.nameIt": "नाम दिनुहोस्",
   "form.optional": "(ऐच्छिक)",
@@ -230,6 +276,8 @@ export const ne: Record<MessageKey, string> = {
   "settings.body":
     "आफ्नै API कुञ्जीले Gemini, Claude वा OpenRouter जोड्नुहोस्। कुञ्जी सुरक्षित गर्नुअघि इन्क्रिप्ट गरिन्छन्, र तपाईंको खाताले मात्र प्रयोग गर्न सक्छ।",
   "settings.active": "सक्रिय इन्जिन",
+  "settings.connected": "जडित",
+  "settings.notConfigured": "सेट गरिएको छैन",
   "settings.keyOnFile": "कुञ्जी सुरक्षित छ {hint} · इन्क्रिप्टेड",
   "settings.noKey": "अहिलेसम्म कुञ्जी छैन, {host} बाट लिनुहोस्",
   "settings.apiKey": "API कुञ्जी",
