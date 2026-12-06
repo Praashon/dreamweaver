@@ -13,7 +13,9 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
+import { gsap } from "gsap";
 import { toast } from "sonner";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { authClient, useSession } from "@/lib/auth/client";
@@ -84,6 +86,7 @@ function SignInForm() {
   const redirectTo = getAuthRedirect(searchParams.get("redirect"));
   const { data: session, isPending } = useSession();
   const requestInFlight = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const [step, setStep] = useState<Step>("email");
   const [mode, setMode] = useState<AuthMode>("signIn");
@@ -105,6 +108,25 @@ function SignInForm() {
       window.location.replace(redirectTo);
     }
   }, [shouldRedirect, redirectTo]);
+
+  useEffect(() => {
+    if (isPending || shouldRedirect) return;
+    const root = containerRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from("[data-auth-enter]", {
+        y: 16,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "all",
+      });
+    }, root);
+    return () => ctx.revert();
+  }, [isPending, shouldRedirect]);
 
   function showError(error: unknown, fallback: string) {
     const message = errorMessage(error, fallback);
@@ -269,18 +291,19 @@ function SignInForm() {
   if (isPending || shouldRedirect) return <SignInSkeleton />;
 
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-5xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:gap-16">
+    <div
+      ref={containerRef}
+      className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-5xl items-center gap-10 px-4 pb-12 pt-24 lg:grid-cols-2 lg:gap-16"
+    >
       {/* Left: brand panel */}
-      <div className="hidden lg:block">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <BookOpen className="size-5" />
-          </span>
-          <span className="font-display text-xl font-semibold">
+      <div data-auth-enter className="hidden lg:block">
+        <Link href="/" className="group flex items-center gap-3">
+          <BrandMark size="lg" />
+          <span className="font-display text-2xl font-medium tracking-tight">
             Dreamweaver
           </span>
         </Link>
-        <h1 className="font-display mt-8 text-3xl font-semibold leading-tight tracking-tight">
+        <h1 className="font-display mt-8 text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
           {t("auth.hero.title")}
         </h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -320,8 +343,8 @@ function SignInForm() {
       </div>
 
       {/* Right: the form */}
-      <div className="mx-auto w-full max-w-md">
-        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <div data-auth-enter className="mx-auto w-full max-w-md">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_18px_48px_-24px_var(--shadow-elevated)] sm:p-8">
           {(formError || callbackError) && (
             <p
               role="alert"
@@ -357,7 +380,7 @@ function SignInForm() {
                 ))}
               </div>
 
-              <h2 className="font-display text-2xl font-semibold tracking-tight">
+              <h2 className="font-display text-2xl font-medium tracking-tight">
                 {mode === "signUp" ? t("auth.signUpTitle") : t("auth.title")}
               </h2>
               <p className="mt-1.5 text-sm text-muted-foreground">
