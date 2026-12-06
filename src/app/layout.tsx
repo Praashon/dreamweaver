@@ -24,7 +24,6 @@ const poppins = Poppins({
 // Poppins has no Devanagari glyphs; the browser falls back to this per glyph.
 const devanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
-  weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-devanagari",
   display: "swap",
 });
