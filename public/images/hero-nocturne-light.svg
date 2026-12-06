@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="paper" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#fffdf9" />
+      <stop offset="65%" stop-color="#f7f3ec" />
+      <stop offset="100%" stop-color="#efe9df" />
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ece5da" />
+      <stop offset="100%" stop-color="#e3dad0" />
+    </linearGradient>
+    <linearGradient id="lotus" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c1917" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#44403c" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm alabaster paper field -->
+  <rect width="1280" height="720" fill="url(#paper)" />
+
+  <!-- Subtle horizon & still water plane -->
+  <rect y="544" width="1280" height="176" fill="url(#water)" />
+  <line x1="0" y1="544" x2="1280" y2="544" stroke="#1c1917" stroke-opacity="0.22" stroke-width="1" />
+
+  <!-- Concentric astrolabe orbital hairlines -->
+  <g transform="translate(640 282)">
+    <circle r="196" stroke="#ea580c" stroke-opacity="0.42" stroke-width="1" />
+    <circle r="168" stroke="#1c1917" stroke-opacity="0.2" stroke-width="0.9" stroke-dasharray="3 8" />
+    <circle r="144" stroke="#ea580c" stroke-opacity="0.58" stroke-width="1.15" />
+    <ellipse rx="176" ry="152" transform="rotate(-18)" stroke="#ea580c" stroke-opacity="0.32" stroke-width="0.9" />
+    <ellipse rx="176" ry="152" transform="rotate(24)" stroke="#1c1917" stroke-opacity="0.18" stroke-width="0.9" />
+    <circle cx="0" cy="-196" r="3" fill="#ea580c" fill-opacity="0.85" />
+    <circle cx="144" cy="0" r="2.2" fill="#1c1917" fill-opacity="0.55" />
+
+    <!-- Fine crescent moon in charcoal-stone ink -->
+    <path
+      d="M28 -76A80 80 0 1 0 72 56A64 64 0 1 1 28 -76Z"
+      fill="#1c1917"
+      fill-opacity="0.88"
+    />
+    <circle cx="48" cy="-34" r="3.2" fill="#ea580c" />
+  </g>
+
+  <!-- Minimalist lotus resting on the horizon -->
+  <g transform="translate(640 544)">
+    <path d="M0 -64C14 -42 18 -20 0 0C-18 -20 -14 -42 0 -64Z" fill="url(#lotus)" />
+    <path d="M-8 -4C-34 -18 -42 -42 -26 -54C-12 -44 -6 -22 -8 -4Z" fill="#faf7f2" stroke="#1c1917" stroke-width="1.2" />
+    <path d="M8 -4C34 -18 42 -42 26 -54C12 -44 6 -22 8 -4Z" fill="#faf7f2" stroke="#1c1917" stroke-width="1.2" />
+    <path d="M-12 -2C-48 -6 -62 -26 -50 -38C-32 -32 -18 -16 -12 -2Z" fill="#faf7f2" stroke="#ea580c" stroke-width="1.15" />
+    <path d="M12 -2C48 -6 62 -26 50 -38C32 -32 18 -16 12 -2Z" fill="#faf7f2" stroke="#ea580c" stroke-width="1.15" />
+  </g>
+
+  <!-- Soft water reflection & ripples -->
+  <g transform="translate(640 544)" opacity="0.24">
+    <path d="M0 54C12 36 15 16 0 0C-15 16 -12 36 0 54Z" fill="#1c1917" />
+    <path d="M-8 4C-30 15 -38 34 -24 44C-12 36 -6 18 -8 4Z" stroke="#1c1917" stroke-width="1" />
+    <path d="M8 4C30 15 38 34 24 44C12 36 6 18 8 4Z" stroke="#1c1917" stroke-width="1" />
+    <line x1="-110" y1="22" x2="110" y2="22" stroke="#ea580c" stroke-width="0.9" stroke-dasharray="14 8 36 10" />
+    <line x1="-74" y1="42" x2="74" y2="42" stroke="#1c1917" stroke-width="0.8" stroke-dasharray="24 10" />
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="paper-obs" cx="50%" cy="50%" r="68%">
+      <stop offset="0%" stop-color="#fffdf9" />
+      <stop offset="65%" stop-color="#f7f3ec" />
+      <stop offset="100%" stop-color="#efe9df" />
+    </radialGradient>
+    <linearGradient id="moon-shade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1917" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#57534e" stop-opacity="0.72" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#paper-obs)" />
+
+  <g transform="translate(640 360)">
+    <!-- Horizontal ecliptic & meridian lines -->
+    <line x1="-510" y1="0" x2="510" y2="0" stroke="#ea580c" stroke-opacity="0.52" stroke-width="1" />
+    <line x1="0" y1="-225" x2="0" y2="225" stroke="#1c1917" stroke-opacity="0.28" stroke-width="1" />
+    <line x1="-205" y1="205" x2="205" y2="-205" stroke="#1c1917" stroke-opacity="0.18" stroke-width="0.9" />
+
+    <!-- Outer elliptical lunar orbit & calibrated inner degree arc -->
+    <ellipse rx="420" ry="165" stroke="#1c1917" stroke-opacity="0.32" stroke-width="1.2" />
+    <circle r="196" stroke="#ea580c" stroke-opacity="0.52" stroke-width="1.1" stroke-dasharray="3 7" />
+    <circle r="168" stroke="#1c1917" stroke-opacity="0.22" stroke-width="0.9" />
+
+    <!-- Phase 1: Waning crescent (left) -->
+    <g transform="translate(-396 0)">
+      <line y1="-112" y2="112" stroke="#ea580c" stroke-opacity="0.5" stroke-width="1" />
+      <circle r="76" stroke="#ea580c" stroke-opacity="0.45" stroke-width="1" />
+      <path d="M18 -64A68 68 0 1 0 18 64A52 68 0 1 1 18 -64Z" fill="url(#moon-shade)" />
+    </g>
+
+    <!-- Phase 2: Half moon (left-center) -->
+    <g transform="translate(-202 0)">
+      <line y1="-96" y2="96" stroke="#1c1917" stroke-opacity="0.28" stroke-width="1" />
+      <circle r="66" fill="#faf7f2" stroke="#1c1917" stroke-opacity="0.35" stroke-width="1.2" />
+      <path d="M0 -66A66 66 0 0 0 0 66Z" fill="url(#moon-shade)" />
+    </g>
+
+    <!-- Phase 3: Full moon center -->
+    <g transform="translate(0 0)">
+      <circle r="86" fill="url(#moon-shade)" />
+      <circle r="94" stroke="#ea580c" stroke-opacity="0.45" stroke-width="1" />
+    </g>
+
+    <!-- Phase 4: Half moon (right-center) -->
+    <g transform="translate(202 0)">
+      <line y1="-96" y2="96" stroke="#1c1917" stroke-opacity="0.28" stroke-width="1" />
+      <circle r="66" fill="#faf7f2" stroke="#1c1917" stroke-opacity="0.35" stroke-width="1.2" />
+      <path d="M0 -66A66 66 0 0 1 0 66Z" fill="url(#moon-shade)" />
+    </g>
+
+    <!-- Phase 5: Waxing crescent (right) -->
+    <g transform="translate(396 0)">
+      <line y1="-112" y2="112" stroke="#ea580c" stroke-opacity="0.5" stroke-width="1" />
+      <circle r="76" stroke="#ea580c" stroke-opacity="0.45" stroke-width="1" />
+      <path d="M-18 -64A68 68 0 1 1 -18 64A52 68 0 1 0 -18 -64Z" fill="url(#moon-shade)" />
+    </g>
+  </g>
+</svg>
