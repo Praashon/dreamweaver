@@ -5,14 +5,14 @@ import { gsap } from "gsap";
 import { cn } from "@/lib/utils";
 
 /**
- * Wraps children and animates them in with a reveal when they enter the
- * viewport (GSAP + IntersectionObserver, no plugin deps).
+ * Wraps children and settles them into place with a calm lift and soft
+ * unblur as they enter the viewport (GSAP + IntersectionObserver).
  */
 export function Reveal({
   children,
   className,
   delay = 0,
-  y = 28,
+  y = 20,
   once = true,
 }: {
   children: ReactNode;
@@ -28,11 +28,11 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.set(el, { opacity: 1, y: 0 });
+      gsap.set(el, { opacity: 1, y: 0, filter: "blur(0px)" });
       return;
     }
 
-    gsap.set(el, { opacity: 0, y });
+    gsap.set(el, { opacity: 0, y, filter: "blur(4px)" });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -41,23 +41,26 @@ export function Reveal({
             gsap.to(el, {
               opacity: 1,
               y: 0,
-              duration: 0.9,
+              filter: "blur(0px)",
+              duration: 0.85,
               delay,
               ease: "power3.out",
               overwrite: true,
+              clearProps: "transform,opacity,filter",
             });
             if (once) observer.unobserve(el);
           } else if (!once) {
             gsap.to(el, {
               opacity: 0,
               y,
-              duration: 0.4,
+              filter: "blur(4px)",
+              duration: 0.35,
               overwrite: true,
             });
           }
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
