@@ -65,12 +65,21 @@ export function DreamReveal({
 
     const ctx = gsap.context(() => {
       gsap.from("[data-reveal]", {
-        y: 22,
+        y: 20,
         opacity: 0,
-        duration: 0.55,
-        ease: "power2.out",
-        stagger: 0.08,
+        duration: 0.65,
+        ease: "power3.out",
+        stagger: 0.06,
         clearProps: "all",
+      });
+      gsap.from("[data-meter-bar]", {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 0.9,
+        delay: 0.25,
+        ease: "power3.out",
+        stagger: 0.08,
+        clearProps: "transform",
       });
     }, root);
     return () => ctx.revert();
@@ -87,22 +96,22 @@ export function DreamReveal({
     <div ref={rootRef} className="pb-4">
       {/* Header */}
       <div className="text-center">
-        <p data-reveal className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <p data-reveal className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
           {t("reveal.kicker")}
         </p>
         <h1
           data-reveal
-          className="font-display mt-2 text-balance text-3xl font-semibold tracking-tight sm:text-4xl"
+          className="font-display mt-3 text-balance text-3xl font-medium tracking-tight sm:text-5xl"
         >
           {data.title}
         </h1>
         <p
           data-reveal
-          className="mx-auto mt-3 max-w-xl text-pretty leading-relaxed text-muted-foreground"
+          className="mx-auto mt-3.5 max-w-xl text-pretty leading-relaxed text-muted-foreground"
         >
           {data.summary}
         </p>
-        <p data-reveal className="mt-2 text-xs text-muted-foreground/80">
+        <p data-reveal className="mt-2.5 text-xs text-muted-foreground/80">
           {dream.title !== data.title ? `${dream.title} · ` : ""}
           {providerLabel} · {model}
         </p>
@@ -114,12 +123,13 @@ export function DreamReveal({
           <CardContent className="p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium">{t("reveal.mood")}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {data.mood.label} · {data.mood.positivity}%
               </span>
             </div>
-            <div className="mt-3 h-2 rounded-full bg-muted">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
               <div
+                data-meter-bar
                 className={cn("h-full rounded-full", moodBar)}
                 style={{ width: `${data.mood.positivity}%` }}
               />
@@ -130,12 +140,13 @@ export function DreamReveal({
           <CardContent className="p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-medium">{t("reveal.detail")}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {data.vividness}%
               </span>
             </div>
-            <div className="mt-3 h-2 rounded-full bg-muted">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
               <div
+                data-meter-bar
                 className="h-full rounded-full bg-primary"
                 style={{ width: `${data.vividness}%` }}
               />
@@ -145,7 +156,7 @@ export function DreamReveal({
       </div>
 
       {/* Feelings */}
-      <h2 data-reveal className="font-display mt-12 text-center text-xl font-semibold">
+      <h2 data-reveal className="font-display mt-12 text-center text-2xl font-medium">
         <MessagesSquare className="mr-1.5 inline size-5 text-primary" />
         {t("reveal.feelings")}
       </h2>
@@ -161,6 +172,7 @@ export function DreamReveal({
               <p className="mt-2 text-xs font-medium">{emotion.label}</p>
               <div className="mx-auto mt-1.5 h-1.5 w-14 overflow-hidden rounded-full bg-muted">
                 <div
+                  data-meter-bar
                   className="h-full rounded-full bg-primary"
                   style={{ width: `${emotion.intensity}%` }}
                 />
@@ -171,7 +183,7 @@ export function DreamReveal({
       </div>
 
       {/* Symbols */}
-      <h2 data-reveal className="font-display mt-12 text-center text-xl font-semibold">
+      <h2 data-reveal className="font-display mt-12 text-center text-2xl font-medium">
         <ListChecks className="mr-1.5 inline size-5 text-primary" />
         {t("reveal.symbols")}
       </h2>
@@ -180,7 +192,7 @@ export function DreamReveal({
           <Card key={`${symbol.name}-${i}`} data-reveal>
             <CardContent className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display font-semibold">{symbol.name}</h3>
+                <h3 className="font-display text-lg font-medium">{symbol.name}</h3>
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
                   {t(`element.${symbol.element}`)}
                 </span>
@@ -194,7 +206,7 @@ export function DreamReveal({
       </div>
 
       {/* Reading */}
-      <h2 data-reveal className="font-display mt-12 text-center text-xl font-semibold">
+      <h2 data-reveal className="font-display mt-12 text-center text-2xl font-medium">
         <BookOpenText className="mr-1.5 inline size-5 text-primary" />
         {t("reveal.reading")}
       </h2>
@@ -212,12 +224,14 @@ export function DreamReveal({
 
       {/* Message */}
       <Card data-reveal className="mx-auto mt-12 max-w-2xl">
-        <CardContent className="p-6 text-center">
-          <CheckCircle2 className="mx-auto size-5 text-primary" />
-          <h3 className="font-display mt-2 text-sm font-medium uppercase tracking-wide text-primary">
+        <CardContent className="p-7 text-center sm:p-8">
+          <div className="manuscript-rule mx-auto mb-4 max-w-[10rem]">
+            <CheckCircle2 className="size-4 shrink-0 text-primary" />
+          </div>
+          <h3 className="text-xs font-medium uppercase tracking-[0.14em] text-primary">
             {t("reveal.message")}
           </h3>
-          <p className="mt-3 text-pretty text-lg font-medium leading-relaxed">
+          <p className="font-display mt-3 text-pretty text-xl font-medium leading-relaxed sm:text-2xl">
             {data.subconsciousMessage}
           </p>
         </CardContent>
@@ -226,11 +240,11 @@ export function DreamReveal({
       {/* Advice */}
       <Card data-reveal className="mx-auto mt-6 max-w-2xl">
         <CardContent className="flex items-start gap-4 p-6">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
             <Lightbulb className="size-5" />
           </span>
           <div>
-            <h3 className="font-display text-sm font-medium uppercase tracking-wide text-primary">
+            <h3 className="text-xs font-medium uppercase tracking-[0.14em] text-primary">
               {t("reveal.step")}
             </h3>
             <p className="mt-2 text-pretty leading-relaxed text-foreground/90">
@@ -245,7 +259,7 @@ export function DreamReveal({
         <>
           <h2
             data-reveal
-            className="font-display mt-12 text-center text-xl font-semibold"
+            className="font-display mt-14 text-center text-2xl font-medium"
           >
             <Landmark className="mr-1.5 inline size-5 text-primary" />
             {t("reveal.shastra")}
@@ -261,9 +275,9 @@ export function DreamReveal({
           {data.shastraRefs && data.shastraRefs.length > 0 && (
             <div className="mx-auto mt-6 grid max-w-2xl gap-4">
               {data.shastraRefs.map((ref, i) => (
-                <Card key={`${ref.source}-${i}`} data-reveal>
-                  <CardContent className="p-6">
-                    <p className="text-xs font-medium uppercase tracking-wide text-primary">
+                <Card key={`${ref.source}-${i}`} data-reveal className="card-manuscript">
+                  <CardContent className="p-6 pl-7">
+                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-primary">
                       {ref.tradition} · {ref.source}
                     </p>
                     <p className="mt-3 text-sm leading-relaxed text-foreground/90">
@@ -281,14 +295,14 @@ export function DreamReveal({
           )}
           <div className="mx-auto mt-4 grid max-w-2xl gap-4">
             {data.shlokas.map((shloka, i) => (
-              <Card key={`${shloka.source}-${i}`} data-reveal>
-                <CardContent className="p-6">
-                  <p className="text-xs font-medium uppercase tracking-wide text-primary">
+              <Card key={`${shloka.source}-${i}`} data-reveal className="card-manuscript">
+                <CardContent className="p-6 pl-7">
+                  <p className="text-xs font-medium uppercase tracking-[0.12em] text-primary">
                     {shloka.source}
                   </p>
                   <p
                     lang="sa"
-                    className="mt-3 text-pretty text-lg leading-relaxed"
+                    className="mt-3 text-pretty text-lg leading-[1.9] tracking-[0.01em]"
                   >
                     {shloka.sanskrit}
                   </p>

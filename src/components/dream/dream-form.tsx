@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, PenLine, SendHorizonal } from "lucide-react";
+import {
+  Compass,
+  Droplets,
+  Loader2,
+  Moon,
+  PenLine,
+  SendHorizonal,
+  Sparkles,
+} from "lucide-react";
 import { gsap } from "gsap";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,11 +26,11 @@ import { cn, truncate } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/translate";
 
-const EXAMPLES: MessageKey[] = [
-  "form.example.1",
-  "form.example.2",
-  "form.example.3",
-  "form.example.4",
+const EXAMPLES: { key: MessageKey; icon: typeof Droplets }[] = [
+  { key: "form.example.1", icon: Droplets },
+  { key: "form.example.2", icon: Moon },
+  { key: "form.example.3", icon: Compass },
+  { key: "form.example.4", icon: Sparkles },
 ];
 
 const MAX_CHARS = 4000;
@@ -207,7 +215,7 @@ export function DreamForm({ providerLabel }: { providerLabel: string }) {
                 <Label htmlFor="dream-description">{t("form.yourDream")}</Label>
                 <span
                   className={cn(
-                    "text-xs",
+                    "text-xs tabular-nums",
                     description.length > MAX_CHARS - 200
                       ? "text-destructive"
                       : "text-muted-foreground",
@@ -226,18 +234,40 @@ export function DreamForm({ providerLabel }: { providerLabel: string }) {
                 className="min-h-44 text-[15px]"
                 required
               />
+              {/* Delicate threshold hairline toward the 20-character minimum */}
+              <div
+                aria-hidden="true"
+                className="h-[2px] w-full overflow-hidden rounded-full bg-muted"
+              >
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all duration-300",
+                    description.trim().length >= 20
+                      ? "bg-primary"
+                      : "bg-muted-foreground/45",
+                  )}
+                  style={{
+                    width: `${Math.min(100, (description.trim().length / 20) * 100)}%`,
+                  }}
+                />
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {EXAMPLES.map((exampleKey) => (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {EXAMPLES.map(({ key: exampleKey, icon: Icon }) => (
                 <button
                   key={exampleKey}
                   type="button"
                   onClick={() => setDescription(t(exampleKey))}
                   disabled={submitting}
-                  className="rounded-full border border-border px-3.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                  className="group flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-muted/35 px-3 py-2.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary-softer hover:text-foreground disabled:opacity-50"
                 >
-                  {truncate(t(exampleKey), 42)}...
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary transition-transform duration-200 group-hover:scale-105">
+                    <Icon className="size-3.5" />
+                  </span>
+                  <span className="truncate">
+                    {truncate(t(exampleKey), 44)}...
+                  </span>
                 </button>
               ))}
             </div>
@@ -248,6 +278,39 @@ export function DreamForm({ providerLabel }: { providerLabel: string }) {
               onCancel={() => setChooserOpen(false)}
               providerLabel={providerLabel}
             />
+
+            {submitting && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex flex-col items-center gap-3 rounded-xl border border-border bg-muted/40 px-5 py-6 text-center"
+              >
+                <div className="relative grid size-14 place-items-center">
+                  <span
+                    aria-hidden="true"
+                    className="animate-orbit-fast absolute inset-0 rounded-full border border-dashed border-primary/50"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="animate-orbit-reverse absolute inset-2 rounded-full border border-primary/30"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="animate-breathe-soft size-2.5 rotate-45 bg-primary"
+                  />
+                </div>
+                <p className="font-display text-lg font-medium tabular-nums">
+                  {t("form.preparing", { s: elapsed })}
+                </p>
+                {elapsed >= 20 && (
+                  <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+                    {providerLabel === "OpenRouter"
+                      ? t("form.slowOpenRouter")
+                      : t("form.slowOther")}
+                  </p>
+                )}
+              </div>
+            )}
 
             <Button
               type="submit"
@@ -270,13 +333,6 @@ export function DreamForm({ providerLabel }: { providerLabel: string }) {
                 </>
               )}
             </Button>
-            {submitting && elapsed >= 20 && (
-              <p role="status" className="text-sm text-muted-foreground">
-                {providerLabel === "OpenRouter"
-                  ? t("form.slowOpenRouter")
-                  : t("form.slowOther")}
-              </p>
-            )}
             {failure && (
               <div ref={noticeRef}>
                 <ErrorNotice

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, Landmark } from "lucide-react";
+import { gsap } from "gsap";
 import { Button } from "@/components/ui/button";
 import type { DreamLens } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -20,22 +21,78 @@ export function LensChooser({
 }) {
   const t = useT();
   const [hovered, setHovered] = useState<DreamLens | null>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onCancel]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      if (backdropRef.current) {
+        gsap.fromTo(
+          backdropRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.25, ease: "power2.out" },
+        );
+      }
+      if (panelRef.current) {
+        gsap.fromTo(
+          panelRef.current,
+          { opacity: 0, y: 12, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.35,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+        );
+      }
+    });
+
+    return () => ctx.revert();
+  }, [open]);
 
   if (!open) return null;
 
   return (
     <div
+      ref={backdropRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lens-chooser-title"
       className="fixed inset-0 z-[60] grid place-items-center bg-foreground/40 p-4 backdrop-blur-sm"
       onClick={onCancel}
     >
       <div
+        ref={panelRef}
         className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="font-display text-xl font-semibold tracking-tight">
+        <div className="manuscript-rule mb-4 max-w-[8rem]">
+          <span
+            className="size-1.5 rotate-45 bg-primary/70"
+            aria-hidden="true"
+          />
+        </div>
+        <h2
+          id="lens-chooser-title"
+          className="font-display text-2xl font-medium tracking-tight"
+        >
           {t("lens.title")}
         </h2>
-        <p className="mt-1.5 text-sm text-muted-foreground">
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           {t("lens.subtitle")}
         </p>
 
@@ -46,15 +103,44 @@ export function LensChooser({
             onMouseLeave={() => setHovered(null)}
             onClick={() => onChoose("general")}
             className={cn(
-              "flex items-start gap-4 rounded-xl border border-border p-4 text-left transition-colors hover:border-primary",
-              hovered === "general" && "bg-primary-soft"
+              "group relative flex cursor-pointer items-start gap-4 overflow-hidden rounded-xl border border-border p-4 text-left transition-all duration-200 hover:border-primary/60",
+              hovered === "general" && "bg-primary-softer",
             )}
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+            {/* Subtle compass / lunar geometry watermark */}
+            <svg
+              viewBox="0 0 120 120"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-6 -right-6 size-28 text-primary/[0.08] transition-transform duration-500 group-hover:scale-110 group-hover:text-primary/[0.15]"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="42"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="26"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeDasharray="2 5"
+              />
+              <path
+                d="M68 42a20 20 0 1 0 10 34 16 16 0 1 1-10-34Z"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+            </svg>
+
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary transition-transform duration-200 group-hover:scale-105">
               <BookOpen className="size-5" />
             </span>
-            <span>
-              <span className="font-display block font-semibold">
+            <span className="relative">
+              <span className="font-display block text-lg font-medium">
                 {t("lens.general.title")}
               </span>
               <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
@@ -69,15 +155,55 @@ export function LensChooser({
             onMouseLeave={() => setHovered(null)}
             onClick={() => onChoose("hindu")}
             className={cn(
-              "flex items-start gap-4 rounded-xl border border-border p-4 text-left transition-colors hover:border-primary",
-              hovered === "hindu" && "bg-primary-soft"
+              "group relative flex cursor-pointer items-start gap-4 overflow-hidden rounded-xl border border-border p-4 text-left transition-all duration-200 hover:border-primary/60",
+              hovered === "hindu" && "bg-primary-softer",
             )}
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+            {/* Subtle 8-petal lotus / mandala geometry watermark */}
+            <svg
+              viewBox="0 0 120 120"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-6 -right-6 size-28 text-primary/[0.08] transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:text-primary/[0.15]"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="44"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <rect
+                x="32"
+                y="32"
+                width="56"
+                height="56"
+                stroke="currentColor"
+                strokeWidth="0.9"
+              />
+              <rect
+                x="32"
+                y="32"
+                width="56"
+                height="56"
+                transform="rotate(45 60 60)"
+                stroke="currentColor"
+                strokeWidth="0.9"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+            </svg>
+
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary transition-transform duration-200 group-hover:scale-105">
               <Landmark className="size-5" />
             </span>
-            <span>
-              <span className="font-display block font-semibold">
+            <span className="relative">
+              <span className="font-display block text-lg font-medium">
                 {t("lens.hindu.title")}
               </span>
               <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
@@ -87,7 +213,7 @@ export function LensChooser({
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
           <Button type="button" variant="ghost" onClick={onCancel}>
             {t("lens.cancel")}
           </Button>
