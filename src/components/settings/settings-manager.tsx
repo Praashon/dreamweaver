@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
@@ -9,6 +9,7 @@ import {
   KeyRound,
   Loader2,
   RefreshCw,
+  ShieldCheck,
   Star,
   Trash2,
 } from "lucide-react";
@@ -50,6 +51,23 @@ export function SettingsManager({
   const [savingProvider, setSavingProvider] = useState<AiProvider | null>(null);
   const [, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from("[data-settings-card]", {
+        y: 16,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "all",
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
 
   // ── OpenRouter live free-model scan (seeded from the server) ────────────
   const [orModels, setOrModels] = useState<FreeModelOption[]>(
@@ -183,7 +201,68 @@ export function SettingsManager({
   }
 
   return (
-    <div ref={rootRef} className="mt-10 grid gap-5">
+    <div ref={rootRef} className="mt-7 grid gap-5">
+      {/* 3-Engine Visual Status Strip */}
+      <div
+        data-settings-card
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+      >
+        {AI_PROVIDERS.map((provider) => {
+          const meta = PROVIDER_META[provider];
+          const keyState = state.keys.find((k) => k.provider === provider);
+          const hasKey = Boolean(keyState?.hint);
+          const isDefault = state.defaultProvider === provider;
+          return (
+            <button
+              key={provider}
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById(`engine-${provider}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
+              }
+              className={cn(
+                "flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-all duration-200 hover:border-primary/50",
+                isDefault
+                  ? "border-primary/50 bg-primary-softer"
+                  : "border-border",
+              )}
+            >
+              <div className="min-w-0">
+                <p className="font-display truncate text-base font-medium">
+                  {meta.label}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                  {isDefault
+                    ? t("settings.active")
+                    : hasKey
+                      ? t("settings.connected")
+                      : t("settings.notConfigured")}
+                </p>
+              </div>
+              <span
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-lg",
+                  isDefault
+                    ? "bg-primary text-primary-foreground"
+                    : hasKey
+                      ? "bg-primary-soft text-primary"
+                      : "bg-muted text-muted-foreground",
+                )}
+              >
+                {isDefault ? (
+                  <Star className="size-4 fill-current" />
+                ) : hasKey ? (
+                  <Check className="size-4" />
+                ) : (
+                  <KeyRound className="size-4" />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {AI_PROVIDERS.map((provider) => {
         const meta = PROVIDER_META[provider];
         const keyState = state.keys.find((k) => k.provider === provider);
@@ -198,31 +277,35 @@ export function SettingsManager({
         return (
           <Card
             key={provider}
+            id={`engine-${provider}`}
+            data-settings-card
             className={cn(
               "card-dream relative overflow-hidden",
-              isDefault && "border-primary/40",
+              isDefault && "border-primary/45",
             )}
           >
             {isDefault && (
-              <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+              <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
                 <Star className="size-3 fill-current" /> {t("settings.active")}
               </span>
             )}
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
+            <CardContent className="p-5 sm:p-6">
+              <div className="flex items-center gap-3 pr-24 sm:pr-28">
                 <span
                   className={cn(
-                    "grid size-11 place-items-center rounded-2xl",
+                    "grid size-11 shrink-0 place-items-center rounded-xl",
                     isDefault
-                      ? "bg-primary/15 text-primary"
+                      ? "bg-primary-soft text-primary"
                       : "bg-muted text-muted-foreground",
                   )}
                 >
                   <KeyRound className="size-5" />
                 </span>
-                <div>
-                  <h3 className="font-display font-semibold">{meta.label}</h3>
-                  <p className="text-xs text-muted-foreground">
+                <div className="min-w-0">
+                  <h3 className="font-display text-xl font-medium">
+                    {meta.label}
+                  </h3>
+                  <p className="truncate text-xs text-muted-foreground">
                     {hasKey
                       ? t("settings.keyOnFile", { hint: keyState?.hint ?? "" })
                       : t("settings.noKey", { host: new URL(meta.docsUrl).host })}
@@ -393,9 +476,14 @@ export function SettingsManager({
         );
       })}
 
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        {t("settings.footer")}
-      </p>
+      <Card data-settings-card className="border-dashed">
+        <CardContent className="flex items-start gap-3 p-5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+            <ShieldCheck className="size-4" />
+          </span>
+          <p>{t("settings.footer")}</p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
