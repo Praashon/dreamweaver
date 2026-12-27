@@ -60,7 +60,7 @@ src/
     crypto.ts          # AES-256-GCM encryption for stored API keys
     validation.ts      # Zod input schemas
   proxy.ts             # Next.js 16 route protection middleware
-tests/                 # Unit tests for AI routing, auth redirects/proxy, and i18n
+tests/                 # Unit tests for AI routing, auth redirects/proxy, key encryption, and i18n
 ```
 
 ---
@@ -95,7 +95,7 @@ neon init --services postgres,auth
 neon deploy
 ```
 
-`neon deploy` enables Managed Better Auth on the active branch and writes `DATABASE_URL` and `NEON_AUTH_BASE_URL` into `.env.local`. You still need to supply `NEON_AUTH_COOKIE_SECRET` (at least 32 characters) and `BETTER_AUTH_SECRET`.
+`neon deploy` enables Managed Better Auth on the active branch and writes `DATABASE_URL` and `NEON_AUTH_BASE_URL` into `.env.local`. You still need to supply `NEON_AUTH_COOKIE_SECRET` (at least 32 characters) and `KEY_VAULT_SECRET`.
 
 ### 3. Push the Database Schema
 
@@ -120,7 +120,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `DATABASE_URL` | Yes | Neon Postgres connection string for Drizzle and runtime queries. |
 | `NEON_AUTH_BASE_URL` | Yes | Branch-specific Neon Auth endpoint (found under Project > Branch > Auth > Configuration > Auth URL). |
 | `NEON_AUTH_COOKIE_SECRET` | Yes | Random secret (minimum 32 characters) used to sign cached Neon Auth session cookies. |
-| `BETTER_AUTH_SECRET` | Yes | Master secret used to derive the AES-256-GCM key for encrypting stored user API keys. |
+| `KEY_VAULT_SECRET` | Yes | Master secret used to derive the AES-256-GCM key for encrypting stored user API keys. Falls back to `BETTER_AUTH_SECRET` when unset. |
+| `BETTER_AUTH_SECRET` | Existing deployments | Previous encryption secret. Keep its value unchanged so API keys saved before `KEY_VAULT_SECRET` was added stay readable. |
 | `BETTER_AUTH_URL` | Optional | Canonical app origin for metadata URLs. Defaults to `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, or `http://localhost:3000`. |
 | `NEXT_PUBLIC_NEON_AUTH_MAGIC_LINK_ENABLED` | Optional | Set to `"true"` to show magic-link sign-in alongside password and email OTP options. |
 | `GEMINI_API_KEY` | Optional | Fallback Google Gemini key used when a user has not saved a personal key. |
@@ -155,7 +156,7 @@ pnpm db:studio
 This repository is configured for direct GitHub-to-Vercel continuous deployment:
 
 1. Import the GitHub repository in the Vercel Dashboard. Vercel automatically detects Next.js and `pnpm` from `pnpm-lock.yaml`.
-2. Add the required environment variables from the table above (`DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `BETTER_AUTH_SECRET`, and any optional fallback AI keys) in **Project Settings > Environment Variables**.
+2. Add the required environment variables from the table above (`DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `KEY_VAULT_SECRET`, and any optional fallback AI keys) in **Project Settings > Environment Variables**.
 3. Add your production Vercel domain to your Neon Auth branch's trusted domains (Neon Console > Auth > Configuration > Trusted Domains, or via `neon neon-auth domain add <your-domain>`).
 4. Push to `main`. Vercel builds and deploys every push automatically.
 
