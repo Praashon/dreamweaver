@@ -35,6 +35,26 @@ export const CLIENTS: Record<AiProvider, ProviderClient> = {
 
 const GEMINI_FALLBACK = "gemini-3.5-flash-lite";
 
+/** The models to try in order, starting with the requested one when it is usable. */
+export async function modelLadder(
+  provider: AiProvider,
+  requested: string,
+): Promise<{ id: string; supportsJson: boolean }[]> {
+  if (provider === "openrouter")
+    return (await getCandidateModels(requested)).candidates;
+  const ladder = [{ id: requested, supportsJson: true }];
+  if (provider === "gemini" && requested !== GEMINI_FALLBACK)
+    ladder.push({ id: GEMINI_FALLBACK, supportsJson: true });
+  return ladder;
+}
+
+/** Another Gemini model only helps when this one is down, slow or retired. */
+export function canTryNextModel(provider: AiProvider, error: unknown): boolean {
+  if (provider !== "gemini") return true;
+  const rateLimited = error instanceof ProviderError && error.status === 429;
+  return isModelFailure(error) && !rateLimited;
+}
+
 export class InterpretationError extends Error {
   constructor(
     message: string,
@@ -72,15 +92,7 @@ export async function generateInterpretation(
   const meta = PROVIDER_META[opts.provider];
   const locale = opts.locale ?? DEFAULT_LOCALE;
   const requested = opts.model || meta.defaultModel;
-  const ladder =
-    opts.provider === "openrouter"
-      ? (await getCandidateModels(requested)).candidates
-      : opts.provider === "gemini" && requested !== GEMINI_FALLBACK
-        ? [
-            { id: requested, supportsJson: true },
-            { id: GEMINI_FALLBACK, supportsJson: true },
-          ]
-        : [{ id: requested, supportsJson: true }];
+  const ladder = await modelLadder(opts.provider, requested);
   opts.signal?.throwIfAborted();
   if (!ladder.length)
     throw new InterpretationError(
@@ -154,13 +166,7 @@ export async function generateInterpretation(
       }
       if (opts.provider === "openrouter" && isModelFailure(error))
         markModelUnavailable(candidate.id);
-      // Another Gemini model only helps when this one is down, slow or retired.
-      if (
-        opts.provider === "gemini" &&
-        (!isModelFailure(error) ||
-          (error instanceof ProviderError && error.status === 429))
-      )
-        break;
+      if (!canTryNextModel(opts.provider, error)) break;
       // Invalid JSON, missing fields, unavailable and rate-limited models can fall back.
     }
   }

@@ -8,6 +8,7 @@ import {
 } from "../src/lib/ai/normalize";
 import { HINDU_SYSTEM_PROMPT } from "../src/lib/ai/prompt";
 import { VERSE_BANK } from "../src/lib/ai/verse-bank";
+import { translateReading } from "../src/lib/ai/translate-reading";
 import { translate } from "../src/lib/i18n/translate";
 import { toAiProvider } from "../src/lib/types";
 import { generateInterpretation } from "../src/lib/ai/generate";
@@ -280,6 +281,87 @@ test("Gemini Flash Lite does not retry itself", async () => {
   await assert.rejects(
     generateInterpretation({ ...flash, model: "gemini-3.5-flash-lite" }),
     { code: "overloaded" },
+  );
+  assert.deepEqual(attempted, ["gemini-3.5-flash-lite"]);
+});
+
+const translation = {
+  apiKey: "test-key",
+  provider: "gemini" as const,
+  model: "gemini-3.8-flash",
+  reading: normalizeInterpretation(fixture),
+  target: "ne" as const,
+};
+const geminiTranslation = () =>
+  Response.json({
+    candidates: [
+      {
+        content: {
+          parts: [
+            {
+              text: JSON.stringify({
+                title: "डुबेको सहर",
+                reading: ["पानी"],
+                emotionLabels: ["जिज्ञासा"],
+                symbols: [{ name: "पानी", meaning: "परिवर्तन" }],
+                shlokas: [],
+                shastraRefs: [],
+              }),
+            },
+          ],
+        },
+      },
+    ],
+  });
+
+test("a translation falls back once to Flash Lite when Gemini is overloaded", async () => {
+  const attempted = geminiFetch((model) =>
+    model === "gemini-3.8-flash" ? geminiError(503) : geminiTranslation(),
+  );
+  const result = await translateReading(translation);
+  assert.deepEqual(attempted, ["gemini-3.8-flash", "gemini-3.5-flash-lite"]);
+  assert.equal(result.model, "gemini-3.5-flash-lite");
+  assert.equal(result.interpretation.title, "डुबेको सहर");
+});
+
+test("a hanging translation is abandoned at 25 seconds for Flash Lite", async (t) => {
+  let started!: () => void;
+  const firstStarted = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const attempted = geminiFetch((model, init) => {
+    if (model !== "gemini-3.8-flash") return geminiTranslation();
+    started();
+    return new Promise<Response>((_resolve, reject) => {
+      init.signal!.addEventListener("abort", () => reject(init.signal!.reason), {
+        once: true,
+      });
+    });
+  });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const pending = translateReading(translation);
+  await firstStarted;
+  t.mock.timers.tick(25_001);
+  assert.equal((await pending).model, "gemini-3.5-flash-lite");
+  assert.equal(attempted.length, 2);
+});
+
+for (const [status, message] of [
+  [401, "Bad key"],
+  [400, "API key not valid"],
+  [429, "Quota exceeded"],
+] as const) {
+  test(`a Gemini ${status} translation error does not try Flash Lite`, async () => {
+    const attempted = geminiFetch(() => geminiError(status, message));
+    await assert.rejects(translateReading(translation));
+    assert.deepEqual(attempted, ["gemini-3.8-flash"]);
+  });
+}
+
+test("a Flash Lite translation does not retry itself", async () => {
+  const attempted = geminiFetch(() => geminiError(503));
+  await assert.rejects(
+    translateReading({ ...translation, model: "gemini-3.5-flash-lite" }),
   );
   assert.deepEqual(attempted, ["gemini-3.5-flash-lite"]);
 });

@@ -2,13 +2,14 @@ import type { DreamInterpretation } from "@/lib/types";
 import type { AiProvider } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 import { translate } from "@/lib/i18n/translate";
-import { CLIENTS, InterpretationError } from "./generate";
-import { isModelFailure, ProviderError } from "./http";
 import {
-  getCandidateModels,
-  markModelHealthy,
-  markModelUnavailable,
-} from "./openrouter-models";
+  canTryNextModel,
+  CLIENTS,
+  InterpretationError,
+  modelLadder,
+} from "./generate";
+import { isModelFailure, ProviderError } from "./http";
+import { markModelHealthy, markModelUnavailable } from "./openrouter-models";
 import { PROVIDER_META } from "./provider-meta";
 import { withDeadline } from "./deadline";
 
@@ -158,10 +159,7 @@ export async function translateReading(
 ): Promise<{ interpretation: DreamInterpretation; model: string }> {
   const meta = PROVIDER_META[opts.provider];
   const requested = opts.model || meta.defaultModel;
-  const ladder =
-    opts.provider === "openrouter"
-      ? (await getCandidateModels(requested)).candidates
-      : [{ id: requested, supportsJson: true }];
+  const ladder = await modelLadder(opts.provider, requested);
   opts.signal?.throwIfAborted();
   if (!ladder.length)
     throw new InterpretationError(
@@ -190,7 +188,10 @@ export async function translateReading(
             jsonMode: candidate.supportsJson,
             signal,
           }),
-        opts.provider === "openrouter" ? 25_000 : 45_000,
+        // Leave the fallback enough of the caller's 80s.
+        opts.provider === "openrouter" || candidate !== ladder.at(-1)
+          ? 25_000
+          : 45_000,
         opts.signal,
       );
       const interpretation = mergeWords(opts.reading, response.output);
@@ -214,6 +215,7 @@ export async function translateReading(
       }
       if (opts.provider === "openrouter" && isModelFailure(error))
         markModelUnavailable(candidate.id);
+      if (!canTryNextModel(opts.provider, error)) break;
     }
   }
   throw new InterpretationError(
