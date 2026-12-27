@@ -591,7 +591,8 @@ test("the model cannot set citations on summaries or the scripture note", () => 
 });
 
 test("the prompt lists every verse id once and sends no Sanskrit", () => {
-  assert.equal(new Set(VERSE_BANK.map((v) => v.id)).size, 23);
+  assert.equal(new Set(VERSE_BANK.map((v) => v.id)).size, 28);
+  assert.equal(VERSE_BANK.length, 28);
   for (const verse of VERSE_BANK)
     assert.equal(
       HINDU_SYSTEM_PROMPT.split(`- ${verse.id}: ${verse.whenToUse}\n`).length,
@@ -599,6 +600,7 @@ test("the prompt lists every verse id once and sends no Sanskrit", () => {
       verse.id,
     );
   assert.doesNotMatch(HINDU_SYSTEM_PROMPT, /[\u0900-\u097F]/);
+  assert.doesNotMatch(HINDU_SYSTEM_PROMPT, /https?:|Whitney|Wikisource/);
 });
 
 const invented = {

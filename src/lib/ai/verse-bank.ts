@@ -9,6 +9,9 @@ export type BankVerse = {
   whenToUse: string;
   /** Set to true once the verse, citation and gloss are checked against an edition. */
   verified: boolean;
+  /** Where the text was taken from. For reviewers only, never sent to the model. */
+  sourceUrl?: string;
+  edition?: string;
 };
 
 /**
@@ -26,6 +29,16 @@ export const VERSE_BANK: BankVerse[] = [
     verified: false,
   },
   {
+    id: "rv-10-164-3",
+    source: "Rig Veda 10.164.3",
+    sanskrit: "यदाशसा निःशसाभिशसोपारिम जाग्रतो यत्स्वपन्तः ।\nअग्निर्विश्वान्यप दुष्कृतान्यजुष्टान्यारे अस्मद्दधातु ॥३॥",
+    meaning: "Whatever wrong we have incurred through desire, denunciation, or imprecation, whether awake or sleeping, may Agni place all our unwanted misdeeds far away from us.",
+    whenToUse: "guilt, regret, wrongs done awake or asleep, wanting to be cleansed",
+    verified: false,
+    sourceUrl: "https://sa.wikisource.org/wiki/%E0%A4%8B%E0%A4%97%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%83_%E0%A4%B8%E0%A5%82%E0%A4%95%E0%A5%8D%E0%A4%A4%E0%A4%82_%E0%A5%A7%E0%A5%A6.%E0%A5%A7%E0%A5%AC%E0%A5%AA",
+    edition: "Wikisource Sanskrit transcription of Ṛgveda, Sūkta 10.164 (page includes Sāyaṇa-bhāṣya section); English is a cautious literal rendering by the compiler, not a translation printed on this page.",
+  },
+  {
     id: "rv-7-59-12",
     source: "Rig Veda 7.59.12",
     sanskrit: "त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥",
@@ -40,6 +53,48 @@ export const VERSE_BANK: BankVerse[] = [
     meaning: "We meditate on the splendid light of the divine Savitr (the sun). May he guide our minds.",
     whenToUse: "sun, light, dawn, confusion, seeking a clear mind",
     verified: false,
+  },
+  {
+    // Review first: The meanings of all av- verses are modernised from Whitney (1905), so check them as new translations.
+    id: "av-6-46-1",
+    source: "Atharva Veda 6.46.1",
+    sanskrit: "यो न जी॒वो ऽसि॒ न मृ॒तो दे॒वाना॑ममृतग॒र्भो ऽसि॑ स्वप्न।\nव॑रुणा॒नी ते॑ मा॒ता य॒मः पि॒ताररु॒र्नामा॑सि",
+    meaning: "You are neither living nor dead; you are the immortal embryo of the gods, O Sleep. Varuṇānī is your mother, Yama your father; Araru is your name.",
+    whenToUse: "sleep itself, being half asleep, feeling between life and death",
+    verified: false,
+    sourceUrl: "https://dhih.org/atharvaveda/kanda-6/sukta-46/",
+    edition: "Śaunaka Atharvaveda Saṃhitā, Sanskrit with Vedic accents; English translation by William Dwight Whitney (1905), as presented by DHIH.",
+  },
+  {
+    // Review first: The cited page has गछेम. The usual spelling is गच्छेम.
+    id: "av-6-121-1",
+    source: "Atharva Veda 6.121.1",
+    sanskrit: "वि॒षाणा॒ पाशा॒न्वि ष्याध्य॒स्मद्य उ॑त्त॒मा अ॑ध॒मा वा॑रु॒णा ये।\nदु॒ष्वप्न्यं॑ दुरि॒तं नि ष्वा॒स्मदथ॑ गछेम सुकृ॒तस्य॑ लो॒कम्",
+    meaning: "O unfastener, loosen from us the fetters that are highest and lowest, those belonging to Varuṇa; remove evil dreaming and distress from us. Then may we go to the world of good deeds.",
+    whenToUse: "bad dreams while tied up or trapped, wanting release",
+    verified: false,
+    sourceUrl: "https://dhih.org/atharvaveda/kanda-6/sukta-121/",
+    edition: "Śaunaka Atharvaveda Saṃhitā, Sanskrit with Vedic accents; English translation by William Dwight Whitney (1905), as presented by DHIH.",
+  },
+  {
+    id: "av-16-5-1",
+    source: "Atharva Veda 16.5.1",
+    sanskrit: "वि॒द्म ते॑ स्वप्न ज॒नित्रं॒ ग्राह्याः॑ पु॒त्रो ऽसि॑ य॒मस्य॒ कर॑णः",
+    meaning: "We know your place of birth, O Sleep; you are the offspring of seizure (grāhi), an agent of Yama.",
+    whenToUse: "being grabbed or held down, asking where bad dreams come from",
+    verified: false,
+    sourceUrl: "https://dhih.org/atharvaveda/kanda-16/sukta-5/",
+    edition: "Śaunaka Atharvaveda Saṃhitā, Sanskrit with Vedic accents; English translation by William Dwight Whitney (1905), as presented by DHIH.",
+  },
+  {
+    id: "av-16-5-3",
+    source: "Atharva Veda 16.5.3",
+    sanskrit: "तं त्वा॑ स्वप्न॒ तथा॒ सं वि॑द्म॒ स नः॑ स्वप्न दु॒ष्वप्न्या॑त्पाहि",
+    meaning: "Having understood you thus, O Sleep, we know you here; protect us, O Sleep, from evil dreaming.",
+    whenToUse: "a short prayer for protection from bad dreams",
+    verified: false,
+    sourceUrl: "https://dhih.org/atharvaveda/kanda-16/sukta-5/",
+    edition: "Śaunaka Atharvaveda Saṃhitā, Sanskrit with Vedic accents; English translation by William Dwight Whitney (1905), as presented by DHIH.",
   },
   {
     id: "bu-1-3-28",
