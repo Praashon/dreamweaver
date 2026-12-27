@@ -33,6 +33,8 @@ export const CLIENTS: Record<AiProvider, ProviderClient> = {
   openrouter: openrouterClient,
 };
 
+const GEMINI_FALLBACK = "gemini-3.5-flash-lite";
+
 export class InterpretationError extends Error {
   constructor(
     message: string,
@@ -73,7 +75,12 @@ export async function generateInterpretation(
   const ladder =
     opts.provider === "openrouter"
       ? (await getCandidateModels(requested)).candidates
-      : [{ id: requested, supportsJson: true }];
+      : opts.provider === "gemini" && requested !== GEMINI_FALLBACK
+        ? [
+            { id: requested, supportsJson: true },
+            { id: GEMINI_FALLBACK, supportsJson: true },
+          ]
+        : [{ id: requested, supportsJson: true }];
   opts.signal?.throwIfAborted();
   if (!ladder.length)
     throw new InterpretationError(
@@ -105,7 +112,12 @@ export async function generateInterpretation(
             jsonMode: candidate.supportsJson,
             signal,
           }),
-        opts.provider === "openrouter" ? 20_000 : 45_000,
+        opts.provider === "openrouter"
+          ? 20_000
+          : // Leave the fallback enough of the route's 75s.
+            candidate !== ladder.at(-1)
+            ? 25_000
+            : 45_000,
         opts.signal,
       );
       opts.signal?.throwIfAborted();
@@ -142,6 +154,13 @@ export async function generateInterpretation(
       }
       if (opts.provider === "openrouter" && isModelFailure(error))
         markModelUnavailable(candidate.id);
+      // Another Gemini model only helps when this one is down, slow or retired.
+      if (
+        opts.provider === "gemini" &&
+        (!isModelFailure(error) ||
+          (error instanceof ProviderError && error.status === 429))
+      )
+        break;
       // Invalid JSON, missing fields, unavailable and rate-limited models can fall back.
     }
   }

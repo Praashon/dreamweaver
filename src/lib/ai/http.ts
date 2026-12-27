@@ -35,8 +35,8 @@ export class ProviderError extends Error {
 }
 
 /**
- * Whether an OpenRouter failure is the model's fault, so it should cool down.
- * Cooldowns are shared by all users, so one account's own limit must not count.
+ * Whether a failure is the model's fault, so another model may work.
+ * OpenRouter cooldowns are shared by all users, so one account's own limit must not count.
  */
 export function isModelFailure(error: unknown): boolean {
   if (error instanceof ProviderError)

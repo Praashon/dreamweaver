@@ -199,6 +199,82 @@ test("Gemini sends only the thinking level each model accepts", async () => {
   ]);
 });
 
+function geminiFetch(handler: (model: string, init: RequestInit) => Promise<Response> | Response) {
+  const attempted: string[] = [];
+  globalThis.fetch = async (input, init) => {
+    const model = String(input).match(/models\/(.+):/)![1];
+    attempted.push(model);
+    return handler(model, init!);
+  };
+  return attempted;
+}
+const geminiReading = () =>
+  Response.json({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(fixture) }] } }],
+  });
+const geminiError = (status: number, message = "Failed") =>
+  Response.json({ error: { message } }, { status });
+const flash = {
+  ...options,
+  provider: "gemini" as const,
+  model: "gemini-3.8-flash",
+};
+
+test("an overloaded Gemini model falls back once to Flash Lite with a notice", async () => {
+  const attempted = geminiFetch((model) =>
+    model === "gemini-3.8-flash" ? geminiError(503) : geminiReading(),
+  );
+  const result = await generateInterpretation(flash);
+  assert.deepEqual(attempted, ["gemini-3.8-flash", "gemini-3.5-flash-lite"]);
+  assert.equal(result.model, "gemini-3.5-flash-lite");
+  assert.match(result.failoverNotice!, /gemini-3\.5-flash-lite/);
+});
+
+test("a hanging Gemini model is abandoned at 25 seconds for Flash Lite", async (t) => {
+  let started!: () => void;
+  const firstStarted = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const attempted = geminiFetch((model, init) => {
+    if (model !== "gemini-3.8-flash") return geminiReading();
+    started();
+    return new Promise<Response>((_resolve, reject) => {
+      init.signal!.addEventListener("abort", () => reject(init.signal!.reason), {
+        once: true,
+      });
+    });
+  });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const pending = generateInterpretation(flash);
+  await firstStarted;
+  t.mock.timers.tick(25_001);
+  assert.equal((await pending).model, "gemini-3.5-flash-lite");
+  assert.equal(attempted.length, 2);
+});
+
+for (const [status, message, code] of [
+  [401, "Bad key", "invalid_key"],
+  [402, "No credits", "quota"],
+  [403, "Forbidden", "access_denied"],
+  [400, "API key not valid", "invalid_key"],
+  [429, "Quota exceeded", "rate_limited"],
+] as const) {
+  test(`Gemini ${status} (${code}) fails without trying Flash Lite`, async () => {
+    const attempted = geminiFetch(() => geminiError(status, message));
+    await assert.rejects(generateInterpretation(flash), { code });
+    assert.deepEqual(attempted, ["gemini-3.8-flash"]);
+  });
+}
+
+test("Gemini Flash Lite does not retry itself", async () => {
+  const attempted = geminiFetch(() => geminiError(503));
+  await assert.rejects(
+    generateInterpretation({ ...flash, model: "gemini-3.5-flash-lite" }),
+    { code: "overloaded" },
+  );
+  assert.deepEqual(attempted, ["gemini-3.5-flash-lite"]);
+});
+
 test("a Gemini 429 still reports a rate limit", async () => {
   globalThis.fetch = async () =>
     Response.json({ error: { message: "Quota exceeded" } }, { status: 429 });
