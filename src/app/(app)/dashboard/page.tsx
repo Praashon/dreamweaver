@@ -109,7 +109,7 @@ export default async function DashboardPage() {
       {/* Theme-Adaptive Observatory Hero Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-[0_20px_50px_-24px_var(--shadow-elevated)]">
         <ThemedArtwork
-          lightSrc="/images/journal-observatory-light.svg"
+          lightSrc="/images/journal-observatory-light.jpg"
           darkSrc="/images/journal-observatory.jpg"
           priority
           sizes="(max-width: 1024px) 100vw, 1024px"
@@ -191,7 +191,7 @@ export default async function DashboardPage() {
           <Card className="mt-4 overflow-hidden border-dashed">
             <div className="relative h-32 w-full overflow-hidden border-b border-border bg-muted/50">
               <ThemedArtwork
-                lightSrc="/images/shastra-folio-light.svg"
+                lightSrc="/images/shastra-folio-light.jpg"
                 darkSrc="/images/shastra-folio.jpg"
                 sizes="(max-width: 1024px) 100vw, 1024px"
                 className="opacity-75"

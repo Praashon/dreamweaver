@@ -70,13 +70,13 @@ export const en = {
     "Right after you wake up, or any time a dream keeps coming back. Many people use it once or twice a week to spot patterns over months.",
 
   "home.steps.title": "Three steps, every time",
-  "home.step.1.title": "1. Write the dream",
+  "home.step.1.title": "Write the dream",
   "home.step.1.body":
     "Type what you remember in plain words. Places, people, and how you felt.",
-  "home.step.2.title": "2. Get the breakdown",
+  "home.step.2.title": "Get the breakdown",
   "home.step.2.body":
     "The reading explains the dream in four short parts, with symbols and feelings listed separately.",
-  "home.step.3.title": "3. Keep your journal",
+  "home.step.3.title": "Keep your journal",
   "home.step.3.body":
     "Every reading is saved. Over time you can see which themes and feelings repeat.",
 
@@ -95,7 +95,7 @@ export const en = {
   "home.showcase.kicker": "Interactive preview",
   "home.showcase.title": "Two lenses, one quiet space",
   "home.showcase.subtitle":
-    "Tap a symbol in the constellation or switch between Svapna Shastra and modern psychology.",
+    "Compare a classical Svapna Shastra reading with a modern psychological view.",
   "home.showcase.tabShastra": "Svapna Shastra",
   "home.showcase.tabGeneral": "General reading",
   "home.showcase.tapSymbol": "Tap a symbol",
@@ -105,9 +105,9 @@ export const en = {
     "In classical dream texts, calm waters and rising light point toward clarity, renewal, and steady resolve.",
   "home.showcase.generalMeaning":
     "Modern reading maps the imagery to your waking emotions, highlighting where calm meets transition.",
-  "home.showcase.shlokaSource": "Brihadaranyaka Upanishad 4.3.10",
+  "home.showcase.shlokaSource": "Brihadaranyaka Upanishad 1.3.28",
   "home.showcase.shlokaMeaning":
-    "In the dream state the mind fashions its own rivers, lamps, and paths from waking memory.",
+    "Lead me from the unreal to the real. Lead me from darkness to light. Lead me from death to immortality.",
   "home.showcase.emotionCalm": "Calm",
   "home.showcase.emotionCuriosity": "Curiosity",
   "home.showcase.emotionClarity": "Clarity",

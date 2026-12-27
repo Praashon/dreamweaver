@@ -38,7 +38,7 @@ export default async function DreamPage() {
       {/* Theme-Adaptive Nocturnal Header Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-[0_20px_50px_-24px_var(--shadow-elevated)]">
         <ThemedArtwork
-          lightSrc="/images/hero-nocturne-light.svg"
+          lightSrc="/images/hero-nocturne-light.jpg"
           darkSrc="/images/hero-nocturne.jpg"
           priority
           sizes="(max-width: 1024px) 100vw, 1024px"
@@ -79,7 +79,7 @@ export default async function DreamPage() {
           <Card className="overflow-hidden">
             <div className="relative aspect-[16/7] w-full overflow-hidden border-b border-border bg-muted/50">
               <ThemedArtwork
-                lightSrc="/images/shastra-folio-light.svg"
+                lightSrc="/images/shastra-folio-light.jpg"
                 darkSrc="/images/shastra-folio.jpg"
                 sizes="(max-width: 1024px) 100vw, 360px"
                 className="opacity-85"

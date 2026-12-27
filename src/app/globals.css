@@ -135,8 +135,8 @@
 /* ───────────────────── editorial typography ───────────────────── */
 
 .font-display {
-  font-family: var(--font-serif);
-  letter-spacing: -0.015em;
+  font-family: var(--font-newsreader), var(--font-devanagari), Georgia, Cambria, serif;
+  letter-spacing: -0.02em;
   font-feature-settings: "liga" 1, "kern" 1;
 }
 
@@ -148,7 +148,24 @@
   background-size: 180px 180px;
 }
 
-/* Refined editorial card: crisp surface, warm hairline, composed lift on hover */
+/* Subtle warm linen/paper surface shift matching the fine-art print plates */
+.editorial-plate-light {
+  background-color: #f7f4ee;
+}
+
+.dark .editorial-plate-light {
+  background-color: #161412;
+}
+
+/* Open editorial hairline list row */
+.editorial-row {
+  border-top: 1px solid var(--border);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.editorial-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
 .card-flat {
   background: var(--card);
   border: 1px solid var(--border);

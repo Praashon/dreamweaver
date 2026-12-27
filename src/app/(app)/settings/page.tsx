@@ -27,7 +27,7 @@ export default async function SettingsPage() {
       {/* Theme-Adaptive Editorial Header Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-[0_20px_50px_-24px_var(--shadow-elevated)]">
         <ThemedArtwork
-          lightSrc="/images/shastra-folio-light.svg"
+          lightSrc="/images/shastra-folio-light.jpg"
           darkSrc="/images/shastra-folio.jpg"
           priority
           sizes="(max-width: 1024px) 100vw, 896px"
