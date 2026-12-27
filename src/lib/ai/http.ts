@@ -28,6 +28,25 @@ export class ProviderError extends Error {
     // Account/key failures cannot be repaired by selecting another model.
     return ![401, 402, 403].includes(this.status);
   }
+  /** OpenRouter's account-wide cap on free requests per day. */
+  get dailyCap() {
+    return this.status === 429 && /free-models-per-day/i.test(this.message);
+  }
+}
+
+/**
+ * Whether an OpenRouter failure is the model's fault, so it should cool down.
+ * Cooldowns are shared by all users, so one account's own limit must not count.
+ */
+export function isModelFailure(error: unknown): boolean {
+  if (error instanceof ProviderError)
+    return (
+      error.status >= 500 ||
+      error.status === 404 ||
+      (error.status === 429 &&
+        !/free-models-per-|new accounts are limited/i.test(error.message))
+    );
+  return error instanceof Error && error.name === "TimeoutError";
 }
 
 async function readError(res: Response, provider: string): Promise<never> {
@@ -48,11 +67,18 @@ async function readError(res: Response, provider: string): Promise<never> {
   );
 }
 
+// gemini-3.8-flash rejects MINIMAL with HTTP 400. Unlisted models keep their default.
+const GEMINI_THINKING_LEVEL: Record<string, string> = {
+  "gemini-3.8-flash": "LOW",
+  "gemini-3.5-flash-lite": "MINIMAL",
+};
+
 /** Google Gemini: generateContent REST endpoint with JSON response schema. */
 export const geminiClient: ProviderClient = async (args) => {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     args.model,
   )}:generateContent`;
+  const thinkingLevel = GEMINI_THINKING_LEVEL[args.model];
 
   const res = await fetch(url, {
     signal: args.signal,
@@ -68,6 +94,7 @@ export const geminiClient: ProviderClient = async (args) => {
         temperature: args.temperature,
         maxOutputTokens: args.maxTokens,
         responseMimeType: "application/json",
+        ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
       },
     }),
   });

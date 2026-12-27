@@ -18,7 +18,7 @@ export const PROVIDER_META: Record<
     label: "Google Gemini",
     keyPrefixHint: "AIza…",
     docsUrl: "https://aistudio.google.com/apikey",
-    defaultModel: "gemini-3.8-flash",
+    defaultModel: "gemini-3.5-flash-lite",
     models: [
       { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", note: "model.note.fast" },
       { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite", note: "model.note.quickest" },

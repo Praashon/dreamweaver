@@ -3,7 +3,7 @@ import type { AiProvider } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 import { translate } from "@/lib/i18n/translate";
 import { CLIENTS, InterpretationError } from "./generate";
-import { ProviderError } from "./http";
+import { isModelFailure, ProviderError } from "./http";
 import {
   getCandidateModels,
   markModelHealthy,
@@ -212,12 +212,7 @@ export async function translateReading(
           error.message,
         );
       }
-      if (
-        opts.provider === "openrouter" &&
-        ((error instanceof Error && error.name === "TimeoutError") ||
-          (error instanceof ProviderError &&
-            (error.status >= 500 || error.status === 404)))
-      )
+      if (opts.provider === "openrouter" && isModelFailure(error))
         markModelUnavailable(candidate.id);
     }
   }

@@ -145,17 +145,67 @@ test("invalid API keys fail immediately without trying every model", async () =>
   assert.equal(calls, 1);
 });
 
-test("all rate-limited models stop after three attempts", async () => {
+test("upstream congestion cools models down and is not reported as a used-up quota", async () => {
   let calls = 0;
   await setup(() => {
     calls++;
     return Response.json(
-      { error: { message: "Rate limited" } },
+      { error: { message: "Provider returned error" } },
       { status: 429 },
     );
   });
-  await assert.rejects(generateInterpretation(options), /account-wide limits/);
+  await assert.rejects(generateInterpretation(options), { code: "overloaded" });
   assert.equal(calls, 3);
+  assert.deepEqual(
+    (await getCandidateModels()).candidates.map((m) => m.id),
+    ["test/c:free", "test/d:free"],
+  );
+});
+
+for (const [limit, code] of [
+  ["free-models-per-day", "rate_limited"],
+  ["free-models-per-min", "overloaded"],
+]) {
+  test(`${limit} is reported as ${code} without cooling models for other users`, async () => {
+    await setup(() =>
+      Response.json(
+        { error: { message: `Rate limit exceeded: ${limit}.` } },
+        { status: 429 },
+      ),
+    );
+    await assert.rejects(generateInterpretation(options), { code });
+    assert.equal((await getCandidateModels()).candidates[0].id, ids[0]);
+  });
+}
+
+test("Gemini sends only the thinking level each model accepts", async () => {
+  const levels: unknown[] = [];
+  globalThis.fetch = async (input, init) => {
+    const { generationConfig } = JSON.parse(String(init?.body));
+    levels.push([
+      String(input).match(/models\/(.+):/)![1],
+      generationConfig.thinkingConfig?.thinkingLevel,
+    ]);
+    return Response.json({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(fixture) }] } }],
+    });
+  };
+  for (const model of [undefined, "gemini-3.8-flash", "gemini-2.5-pro"])
+    await generateInterpretation({ ...options, provider: "gemini", model });
+  assert.deepEqual(levels, [
+    ["gemini-3.5-flash-lite", "MINIMAL"],
+    ["gemini-3.8-flash", "LOW"],
+    ["gemini-2.5-pro", undefined],
+  ]);
+});
+
+test("a Gemini 429 still reports a rate limit", async () => {
+  globalThis.fetch = async () =>
+    Response.json({ error: { message: "Quota exceeded" } }, { status: 429 });
+  await assert.rejects(
+    generateInterpretation({ ...options, provider: "gemini" }),
+    { code: "rate_limited" },
+  );
 });
 
 test("a stalled provider is aborted at 20 seconds and the next model runs", async (t) => {

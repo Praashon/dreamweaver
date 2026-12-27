@@ -2,6 +2,7 @@ import type { AiProvider, DreamLens, DreamInterpretation } from "@/lib/types";
 import {
   anthropicClient,
   geminiClient,
+  isModelFailure,
   openrouterClient,
   ProviderError,
   type ProviderClient,
@@ -139,17 +140,12 @@ export async function generateInterpretation(
           error.message,
         );
       }
-      if (
-        opts.provider === "openrouter" &&
-        ((error instanceof Error && error.name === "TimeoutError") ||
-          (error instanceof ProviderError &&
-            (error.status >= 500 || error.status === 404)))
-      )
+      if (opts.provider === "openrouter" && isModelFailure(error))
         markModelUnavailable(candidate.id);
       // Invalid JSON, missing fields, unavailable and rate-limited models can fall back.
     }
   }
-  const code = classifyFailure(lastError);
+  const code = classifyFailure(lastError, opts.provider);
   const detail = lastError instanceof Error ? lastError.message : undefined;
   if (code === "invalid_key")
     throw new InterpretationError(
@@ -177,10 +173,17 @@ export async function generateInterpretation(
 }
 
 /** Map the last provider failure to a code the UI can explain. */
-function classifyFailure(error: unknown): InterpretErrorCode {
+function classifyFailure(
+  error: unknown,
+  provider: AiProvider,
+): InterpretErrorCode {
   if (error instanceof Error && error.name === "TimeoutError") return "timeout";
   if (error instanceof ProviderError) {
-    if (error.status === 429) return "rate_limited";
+    // Any other OpenRouter 429 is short-lived congestion, not a used-up quota.
+    if (error.status === 429)
+      return provider === "openrouter" && !error.dailyCap
+        ? "overloaded"
+        : "rate_limited";
     if (error.status === 404) return "model_unavailable";
     if (error.status >= 500) return "overloaded";
     // Gemini reports a bad key as HTTP 400 rather than 401.
