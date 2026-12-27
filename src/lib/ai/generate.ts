@@ -1,7 +1,7 @@
 import type { AiProvider, DreamLens, DreamInterpretation } from "@/lib/types";
 import {
-  anthropicClient,
   geminiClient,
+  groqClient,
   isModelFailure,
   openrouterClient,
   ProviderError,
@@ -29,7 +29,7 @@ import { translate } from "@/lib/i18n/translate";
 
 export const CLIENTS: Record<AiProvider, ProviderClient> = {
   gemini: geminiClient,
-  claude: anthropicClient,
+  groq: groqClient,
   openrouter: openrouterClient,
 };
 

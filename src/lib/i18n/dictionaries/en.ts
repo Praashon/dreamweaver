@@ -61,7 +61,7 @@ export const en = {
     "Dreamweaver turns your written dream into a clear explanation. You get a short summary, a four part reading, the feelings behind the dream, and one practical suggestion.",
   "home.what.2.title": "How it works",
   "home.what.2.body":
-    "You type what you remember. The reading is prepared by the AI provider you connect, such as Gemini, Claude, or OpenRouter. Every dream is saved to your private journal.",
+    "You type what you remember. The reading is prepared by the AI provider you connect, such as Gemini, Groq, or OpenRouter. Every dream is saved to your private journal.",
   "home.what.3.title": "Who it is for",
   "home.what.3.body":
     "Anyone curious about their dreams. No accounts with data brokers, no jargon, no fortune telling. If you can describe the dream in a few sentences, you can use Dreamweaver.",
@@ -279,7 +279,7 @@ export const en = {
   "settings.kicker": "Settings",
   "settings.title": "Choose your reading engine",
   "settings.body":
-    "Connect Gemini, Claude, or OpenRouter with your own API key. Keys are encrypted before they are stored, and only your account can use them.",
+    "Connect Gemini, Groq, or OpenRouter with your own API key. Keys are encrypted before they are stored, and only your account can use them.",
   "settings.active": "Active engine",
   "settings.connected": "Connected",
   "settings.notConfigured": "Not configured",
@@ -324,9 +324,6 @@ export const en = {
   "model.note.fast": "fast & witty",
   "model.note.quickest": "quickest",
   "model.note.deepest": "deepest insight",
-  "model.note.balanced": "balanced brilliance",
-  "model.note.profound": "profound readings",
-  "model.note.speedy": "speedy seer",
 
   // ── Sign in ─────────────────────────────────────────────────
   "auth.hero.title": "Your dreams, explained in plain language.",

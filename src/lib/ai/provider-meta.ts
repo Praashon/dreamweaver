@@ -25,15 +25,13 @@ export const PROVIDER_META: Record<
       { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro", note: "model.note.deepest" },
     ],
   },
-  claude: {
-    label: "Anthropic Claude",
-    keyPrefixHint: "sk-ant-…",
-    docsUrl: "https://console.anthropic.com/settings/keys",
-    defaultModel: "claude-sonnet-4-5",
+  groq: {
+    label: "Groq",
+    keyPrefixHint: "gsk_…",
+    docsUrl: "https://console.groq.com/keys",
+    defaultModel: "openai/gpt-oss-120b",
     models: [
-      { id: "claude-sonnet-4-5", label: "Claude Sonnet 4.5", note: "model.note.balanced" },
-      { id: "claude-opus-4-1", label: "Claude Opus 4.1", note: "model.note.profound" },
-      { id: "claude-haiku-4-5", label: "Claude Haiku 4.5", note: "model.note.speedy" },
+      { id: "openai/gpt-oss-120b", label: "GPT-OSS 120B", note: "model.note.deepest" },
     ],
   },
   openrouter: {

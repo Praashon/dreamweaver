@@ -13,7 +13,7 @@ import { PROVIDER_META } from "@/lib/ai/provider-meta";
 import { InterpretationError } from "@/lib/ai/generate";
 import { translateReading } from "@/lib/ai/translate-reading";
 import { withDeadline } from "@/lib/ai/deadline";
-import type { AiProvider } from "@/lib/types";
+import { toAiProvider } from "@/lib/types";
 
 export async function toggleFavorite(dreamId: string): Promise<{
   ok: boolean;
@@ -95,7 +95,7 @@ export async function translateDream(dreamId: string): Promise<{
     .from(userPrefs)
     .where(eq(userPrefs.userId, user.id))
     .limit(1);
-  const provider: AiProvider = prefs?.aiProvider ?? dream.provider;
+  const provider = toAiProvider(prefs?.aiProvider ?? dream.provider);
   try {
     const apiKey = await resolveApiKey(db, user.id, provider);
     const { interpretation } = await withDeadline(
@@ -103,7 +103,7 @@ export async function translateDream(dreamId: string): Promise<{
         translateReading({
           apiKey,
           provider,
-          model: prefs?.aiModel ?? undefined,
+          model: (prefs?.aiProvider === provider && prefs.aiModel) || undefined,
           reading: dream.interpretation,
           target: locale,
           signal,

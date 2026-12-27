@@ -284,7 +284,7 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <div className="mt-3.5 flex flex-wrap gap-1.5">
-                    {["Gemini", "Claude", "OpenRouter"].map((engine) => (
+                    {["Gemini", "Groq", "OpenRouter"].map((engine) => (
                       <span
                         key={engine}
                         className="rounded-md border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground"

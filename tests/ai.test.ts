@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { withDeadline } from "../src/lib/ai/deadline";
+import { groqClient } from "../src/lib/ai/http";
+import { toAiProvider } from "../src/lib/types";
 import { generateInterpretation } from "../src/lib/ai/generate";
 import {
   getFreeModels,
@@ -415,4 +417,95 @@ test("database save failures do not generate another reading", async () => {
   );
   assert.equal(calls, 1);
   assert.equal(inserts, 1);
+});
+
+const groqArgs = {
+  apiKey: "gsk_test",
+  model: "openai/gpt-oss-120b",
+  system: "Return JSON.",
+  user: "A dream",
+  maxTokens: 2200,
+  temperature: 0.7,
+  signal: new AbortController().signal,
+};
+
+test("Groq receives an OpenAI-style JSON request", async () => {
+  let url = "";
+  let init!: RequestInit;
+  globalThis.fetch = async (input, requestInit) => {
+    url = String(input);
+    init = requestInit!;
+    return completion("openai/gpt-oss-120b");
+  };
+  const result = await groqClient(groqArgs);
+  assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
+  assert.equal(init.method, "POST");
+  assert.equal(init.signal, groqArgs.signal);
+  assert.equal(new Headers(init.headers).get("authorization"), "Bearer gsk_test");
+  assert.deepEqual(JSON.parse(String(init.body)), {
+    model: "openai/gpt-oss-120b",
+    max_tokens: 2200,
+    temperature: 0.7,
+    reasoning_effort: "low",
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: "Return JSON." },
+      { role: "user", content: "A dream" },
+    ],
+  });
+  assert.deepEqual(result, { output: fixture, model: "openai/gpt-oss-120b" });
+});
+
+test("Groq errors keep their status and message, and empty replies are rejected", async () => {
+  globalThis.fetch = async () =>
+    Response.json({ error: { message: "Slow down" } }, { status: 429 });
+  await assert.rejects(groqClient(groqArgs), {
+    name: "ProviderError",
+    status: 429,
+    message: "Groq API error (429): Slow down",
+  });
+  globalThis.fetch = async () => Response.json({ choices: [] });
+  await assert.rejects(groqClient(groqArgs), /empty response/);
+});
+
+test("a truncated Groq reply is reported as an unfinished reading", async () => {
+  globalThis.fetch = async () =>
+    Response.json({
+      choices: [
+        {
+          message: { content: JSON.stringify(fixture) },
+          finish_reason: "length",
+        },
+      ],
+    });
+  await assert.rejects(
+    generateInterpretation({ ...options, provider: "groq" }),
+    { code: "incomplete", detail: "Groq returned an incomplete reading." },
+  );
+});
+
+for (const [status, code] of [
+  [400, "incomplete"],
+  [401, "invalid_key"],
+  [429, "rate_limited"],
+  [503, "overloaded"],
+] as const) {
+  test(`a Groq ${status} is reported as ${code} after one attempt`, async () => {
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls++;
+      return Response.json({ error: { message: "Failed" } }, { status });
+    };
+    await assert.rejects(
+      generateInterpretation({ ...options, provider: "groq" }),
+      { code },
+    );
+    assert.equal(calls, 1);
+  });
+}
+
+test("retired or missing providers fall back to Gemini", () => {
+  assert.equal(toAiProvider("claude"), "gemini");
+  assert.equal(toAiProvider(null), "gemini");
+  assert.equal(toAiProvider("groq"), "groq");
 });

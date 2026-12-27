@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { withDeadline } from "./deadline";
 import { createDb } from "@/db";
 import { userPrefs } from "@/db/schema";
+import { toAiProvider } from "@/lib/types";
 import { interpretSchemaFor } from "@/lib/validation";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/translate";
@@ -34,8 +35,9 @@ export async function interpretForUser(
     .from(userPrefs)
     .where(eq(userPrefs.userId, userId))
     .limit(1);
-  const provider = prefs?.aiProvider ?? "gemini";
-  const savedModel = prefs?.aiModel ?? null;
+  const provider = toAiProvider(prefs?.aiProvider);
+  // A retired provider's model means nothing to the one replacing it.
+  const savedModel = prefs?.aiProvider === provider ? prefs.aiModel : null;
   const result = await interpretAndSaveDream({
     ...parsed.data,
     locale,

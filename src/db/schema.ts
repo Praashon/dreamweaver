@@ -30,8 +30,10 @@ export const authUsers = neonAuth.table("user", {
 
 export const aiProviderEnum = pgEnum("ai_provider", [
   "gemini",
+  // Retired in the app. Kept because Postgres cannot drop an enum value in place.
   "claude",
   "openrouter",
+  "groq",
 ]);
 
 export const dreamLensEnum = pgEnum("dream_lens", ["general", "hindu"]);

@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { userPrefs } from "@/db/schema";
 import { requireUser } from "@/lib/auth/guard";
 import { PROVIDER_META } from "@/lib/ai/provider-meta";
-import type { AiProvider } from "@/lib/types";
+import { toAiProvider } from "@/lib/types";
 import { DreamForm } from "@/components/dream/dream-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemedArtwork } from "@/components/ui/themed-artwork";
@@ -30,7 +30,7 @@ export default async function DreamPage() {
     .from(userPrefs)
     .where(eq(userPrefs.userId, user.id))
     .limit(1);
-  const provider = (prefsRows[0]?.aiProvider ?? "gemini") as AiProvider;
+  const provider = toAiProvider(prefsRows[0]?.aiProvider);
   const meta = PROVIDER_META[provider];
 
   return (

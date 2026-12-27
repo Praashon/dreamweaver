@@ -3,8 +3,13 @@ export type DreamLens = "general" | "hindu";
 
 export const DREAM_LENSES: DreamLens[] = ["general", "hindu"];
 
-export const AI_PROVIDERS = ["gemini", "claude", "openrouter"] as const;
+export const AI_PROVIDERS = ["gemini", "groq", "openrouter"] as const;
 export type AiProvider = (typeof AI_PROVIDERS)[number];
+
+/** Database rows may still name a retired provider, so those fall back to Gemini. */
+export function toAiProvider(value: string | null | undefined): AiProvider {
+  return AI_PROVIDERS.find((provider) => provider === value) ?? "gemini";
+}
 
 export type DreamMood = {
   /** 0 to 100, how positive the dream feels */

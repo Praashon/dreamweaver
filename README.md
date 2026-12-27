@@ -16,7 +16,7 @@ Dreamweaver provides a private space to document dreams shortly after waking and
 ## Core Capabilities
 
 - **Structured Interpretations**: Generates a title, concise summary, multi-paragraph analysis, symbol breakdowns, emotional intensity profiles, vividness and mood meters, and practical guidance.
-- **Pluggable AI Providers (BYOK)**: Supports Google Gemini, Anthropic Claude, and OpenRouter (including automatic free-model discovery and fallback routing). User-supplied API keys are encrypted at rest with AES-256-GCM before storage.
+- **Pluggable AI Providers (BYOK)**: Supports Google Gemini, Groq, and OpenRouter (including automatic free-model discovery and fallback routing). User-supplied API keys are encrypted at rest with AES-256-GCM before storage.
 - **Managed Authentication**: Powered by Neon Auth (Managed Better Auth), supporting email and password sign-up/sign-in, one-time email verification codes, optional magic links, and Google OAuth.
 - **Personal Dream Journal**: Filterable dashboard with favourites, positivity and vividness averages, top recurring themes, and individual reading pages.
 - **Bilingual Interface (English and Nepali)**: Full UI localization with server-side cookie persistence and on-demand translation of saved readings.
@@ -125,7 +125,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `BETTER_AUTH_URL` | Optional | Canonical app origin for metadata URLs. Defaults to `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, or `http://localhost:3000`. |
 | `NEXT_PUBLIC_NEON_AUTH_MAGIC_LINK_ENABLED` | Optional | Set to `"true"` to show magic-link sign-in alongside password and email OTP options. |
 | `GEMINI_API_KEY` | Optional | Fallback Google Gemini key used when a user has not saved a personal key. |
-| `ANTHROPIC_API_KEY` | Optional | Fallback Anthropic Claude key used when a user has not saved a personal key. |
+| `GROQ_API_KEY` | Optional | Fallback Groq key used when a user has not saved a personal key. |
 | `OPENROUTER_API_KEY` | Optional | Fallback OpenRouter key used when a user has not saved a personal key. |
 
 ---

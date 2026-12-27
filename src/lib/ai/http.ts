@@ -111,37 +111,42 @@ export const geminiClient: ProviderClient = async (args) => {
   return { output: extractJson(text), model: args.model };
 };
 
-/** Anthropic Claude: Messages API. */
-export const anthropicClient: ProviderClient = async (args) => {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+/** Groq: OpenAI-compatible chat completions. */
+export const groqClient: ProviderClient = async (args) => {
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     signal: args.signal,
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": args.apiKey,
-      "anthropic-version": "2023-06-01",
+      authorization: `Bearer ${args.apiKey}`,
     },
     body: JSON.stringify({
       model: args.model,
       max_tokens: args.maxTokens,
       temperature: args.temperature,
-      system: args.system,
-      messages: [{ role: "user", content: args.user }],
+      // Hidden reasoning spends max_tokens too, and can cut the JSON short.
+      reasoning_effort: "low",
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: args.system },
+        { role: "user", content: args.user },
+      ],
     }),
   });
 
-  if (!res.ok) await readError(res, "Claude");
+  if (!res.ok) await readError(res, "Groq");
 
   const data = (await res.json()) as {
-    content?: { type: string; text?: string }[];
+    model?: string;
+    choices?: { message?: { content?: string }; finish_reason?: string }[];
   };
-  const text =
-    data.content
-      ?.filter((b) => b.type === "text")
-      .map((b) => b.text ?? "")
-      .join("") ?? "";
-  if (!text) throw new Error("Claude returned an empty response");
-  return { output: extractJson(text), model: args.model };
+  if (data.choices?.[0]?.finish_reason === "length") {
+    // Not a 5xx: that would tell the user Groq is overloaded.
+    throw new ProviderError("Groq returned an incomplete reading.", 422);
+  }
+  const text = data.choices?.[0]?.message?.content ?? "";
+  if (!text) throw new Error("Groq returned an empty response");
+  return { output: extractJson(text), model: data.model || args.model };
 };
 
 /** OpenRouter: OpenAI-compatible chat completions. */

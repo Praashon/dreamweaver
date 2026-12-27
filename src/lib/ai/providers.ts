@@ -10,7 +10,7 @@ type Db = typeof db;
 export function serverKeyFor(provider: AiProvider): string | undefined {
   const envMap: Record<AiProvider, string | undefined> = {
     gemini: process.env.GEMINI_API_KEY,
-    claude: process.env.ANTHROPIC_API_KEY,
+    groq: process.env.GROQ_API_KEY,
     openrouter: process.env.OPENROUTER_API_KEY,
   };
   return envMap[provider];

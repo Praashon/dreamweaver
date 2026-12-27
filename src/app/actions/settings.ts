@@ -7,7 +7,7 @@ import { userAiKeys, userPrefs } from "@/db/schema";
 import { encryptSecret, keyHint } from "@/lib/crypto";
 import { serverKeyFor } from "@/lib/ai/providers";
 import { requireUser } from "@/lib/auth/guard";
-import { AI_PROVIDERS, type AiProvider } from "@/lib/types";
+import { AI_PROVIDERS, toAiProvider, type AiProvider } from "@/lib/types";
 import { deleteKeySchema, settingsSchemaFor } from "@/lib/validation";
 import { getT } from "@/lib/i18n/server";
 
@@ -57,10 +57,11 @@ export async function getSettingsState(): Promise<SettingsState> {
     };
   });
 
+  const defaultProvider = toAiProvider(prefs?.aiProvider);
   return {
     keys,
-    defaultProvider: (prefs?.aiProvider ?? "gemini") as AiProvider,
-    defaultModel: prefs?.aiModel ?? null,
+    defaultProvider,
+    defaultModel: prefs?.aiProvider === defaultProvider ? prefs.aiModel : null,
   };
 }
 
