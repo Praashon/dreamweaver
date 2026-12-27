@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { withDeadline } from "../src/lib/ai/deadline";
 import { groqClient } from "../src/lib/ai/http";
-import { normalizeInterpretation } from "../src/lib/ai/normalize";
+import {
+  groundScripture,
+  normalizeInterpretation,
+} from "../src/lib/ai/normalize";
 import { HINDU_SYSTEM_PROMPT } from "../src/lib/ai/prompt";
 import { VERSE_BANK } from "../src/lib/ai/verse-bank";
+import { translate } from "../src/lib/i18n/translate";
 import { toAiProvider } from "../src/lib/types";
 import { generateInterpretation } from "../src/lib/ai/generate";
 import {
@@ -595,4 +599,72 @@ test("the prompt lists every verse id once and sends no Sanskrit", () => {
       verse.id,
     );
   assert.doesNotMatch(HINDU_SYSTEM_PROMPT, /[\u0900-\u097F]/);
+});
+
+const invented = {
+  source: "Garuda Purana, dream omens chapter",
+  sanskrit: "स्वप्ने दृष्टं फलं नित्यं भवति",
+  meaning: "Invented",
+  relevance: "x",
+};
+
+test("old readings show only bank verses, generic sources and the fixed note", () => {
+  const bank = VERSE_BANK.find((v) => v.id === "bg-2-47")!;
+  const old = {
+    ...hinduReading({ shlokas: [{ id: "isha-1", relevance: "x" }] }),
+    shlokas: [
+      invented,
+      {
+        source: "Bhagavad Gita 99.1",
+        sanskrit: `  ${bank.sanskrit.replace("। ", " ।\n").replace("॥", " ॥ २.४७ ॥")}`,
+        meaning: "A wrong gloss",
+        relevance: "Kept.",
+      },
+    ],
+    shastraRefs: [
+      { source: "Agni Purana, chapter 229", tradition: "Purana", teaching: "A.", relevance: "" },
+      { source: "Purana", tradition: "Traditional summary", teaching: "B.", relevance: "" },
+    ],
+    scriptureNote: "Based on the Garuda Purana.",
+  };
+  const saved = structuredClone(old);
+  const shown = groundScripture(old, old, "en");
+  assert.deepEqual(shown.shlokas, [fromBank("bg-2-47", "Kept.")]);
+  assert.deepEqual(shown.shastraRefs, [old.shastraRefs[1]]);
+  assert.equal(shown.scriptureNote, translate("en", "fallback.scriptureNote"));
+  assert.deepEqual(shown.reading, old.reading);
+  assert.deepEqual(old, saved);
+});
+
+test("an old reading with no bank verse has none left, which hides the section", () => {
+  const old = {
+    ...hinduReading({ shlokas: [{ id: "isha-1", relevance: "x" }] }),
+    shlokas: [invented],
+  };
+  assert.deepEqual(groundScripture(old, old, "en").shlokas, []);
+});
+
+test("translated meanings survive only when translated from the bank", () => {
+  const original = hinduReading({ shlokas: [{ id: "isha-1", relevance: "x" }] });
+  const translated = {
+    ...original,
+    shlokas: original.shlokas!.map((s) => ({ ...s, meaning: "नेपाली अर्थ" })),
+  };
+  const shown = groundScripture(translated, original, "ne");
+  assert.equal(shown.shlokas![0].meaning, "नेपाली अर्थ");
+  assert.equal(shown.scriptureNote, translate("ne", "fallback.scriptureNote"));
+
+  const oldOriginal = {
+    ...original,
+    shlokas: original.shlokas!.map((s) => ({ ...s, meaning: "A wrong gloss" })),
+  };
+  assert.equal(
+    groundScripture(translated, oldOriginal, "ne").shlokas![0].meaning,
+    original.shlokas![0].meaning,
+  );
+});
+
+test("general readings are returned untouched", () => {
+  const general = normalizeInterpretation(fixture);
+  assert.equal(groundScripture(general, general, "en"), general);
 });

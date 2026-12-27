@@ -156,6 +156,47 @@ function normalizeShastraRefs(raw: unknown, fb: (key: MessageKey) => string): Sh
   return out;
 }
 
+/** Letters only, so spacing, dandas and verse numbers do not affect a match. */
+const verseKey = (sanskrit: string) =>
+  sanskrit.normalize("NFC").replace(/[^\u0900-\u0963\u0970-\u097F]/g, "");
+
+const VERSES_BY_TEXT = new Map(
+  VERSE_BANK.map((verse) => [verseKey(verse.sanskrit), verse]),
+);
+
+/**
+ * Readings saved before the verse bank can hold invented scripture. Show only
+ * bank verses and generic sources, and leave the saved row as it is.
+ */
+export function groundScripture(
+  shown: DreamInterpretation,
+  original: DreamInterpretation,
+  locale: Locale,
+): DreamInterpretation {
+  if (!shown.shlokas) return shown;
+  return {
+    ...shown,
+    shlokas: shown.shlokas.flatMap((shloka, i) => {
+      const verse = VERSES_BY_TEXT.get(verseKey(shloka.sanskrit));
+      if (!verse) return [];
+      // A translated meaning is only trusted when it was translated from the bank's.
+      const fromBank = original.shlokas?.[i]?.meaning === verse.meaning;
+      return [
+        {
+          ...shloka,
+          source: verse.source,
+          sanskrit: verse.sanskrit,
+          meaning: fromBank ? shloka.meaning : verse.meaning,
+        },
+      ];
+    }),
+    shastraRefs: shown.shastraRefs?.filter((ref) =>
+      SHASTRA_SOURCES.includes(ref.source),
+    ),
+    scriptureNote: translate(locale, "fallback.scriptureNote"),
+  };
+}
+
 export function normalizeInterpretation(
   raw: unknown,
   lens: DreamLens = "general",

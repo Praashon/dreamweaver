@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { dreams } from "@/db/schema";
 import { requireUser } from "@/lib/auth/guard";
+import { groundScripture } from "@/lib/ai/normalize";
 import { PROVIDER_META } from "@/lib/ai/provider-meta";
 import { DreamReveal } from "@/components/dream/dream-reveal";
 import { DreamActions } from "@/components/dream/dream-actions";
@@ -53,7 +54,11 @@ export default async function DreamRevealPage({
           id: dream.id,
           title: titleFor(dream.title, dream.interpretation, view.interpretation),
           description: dream.description,
-          interpretation: view.interpretation,
+          interpretation: groundScripture(
+            view.interpretation,
+            dream.interpretation,
+            locale,
+          ),
         }}
         providerLabel={meta?.label ?? dream.provider}
         model={dream.model}
