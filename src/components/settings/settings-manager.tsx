@@ -172,6 +172,11 @@ export function SettingsManager({
         s.defaultProvider === provider ? "gemini" : s.defaultProvider,
       defaultModel: s.defaultProvider === provider ? null : s.defaultModel,
     }));
+    // The server reset this engine's model, so drop any stale pick.
+    setModelDrafts((d) => ({
+      ...d,
+      [provider]: PROVIDER_META[provider].defaultModel,
+    }));
     toast.success(t("settings.removed"));
     startTransition(() => router.refresh());
   }
@@ -210,7 +215,7 @@ export function SettingsManager({
         {AI_PROVIDERS.map((provider) => {
           const meta = PROVIDER_META[provider];
           const keyState = state.keys.find((k) => k.provider === provider);
-          const hasKey = Boolean(keyState?.hint);
+          const usable = Boolean(keyState?.hint || keyState?.hasServerKey);
           const isDefault = state.defaultProvider === provider;
           return (
             <button
@@ -233,26 +238,26 @@ export function SettingsManager({
                   {meta.label}
                 </p>
                 <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                  {isDefault
-                    ? t("settings.active")
-                    : hasKey
-                      ? t("settings.connected")
-                      : t("settings.notConfigured")}
+                  {!usable
+                    ? t("settings.notConfigured")
+                    : isDefault
+                      ? t("settings.active")
+                      : t("settings.connected")}
                 </p>
               </div>
               <span
                 className={cn(
                   "grid size-8 shrink-0 place-items-center rounded-lg",
-                  isDefault
+                  isDefault && usable
                     ? "bg-primary text-primary-foreground"
-                    : hasKey
+                    : usable
                       ? "bg-primary-soft text-primary"
                       : "bg-muted text-muted-foreground",
                 )}
               >
-                {isDefault ? (
+                {isDefault && usable ? (
                   <Star className="size-4 fill-current" />
-                ) : hasKey ? (
+                ) : usable ? (
                   <Check className="size-4" />
                 ) : (
                   <KeyRound className="size-4" />
@@ -267,6 +272,7 @@ export function SettingsManager({
         const meta = PROVIDER_META[provider];
         const keyState = state.keys.find((k) => k.provider === provider);
         const hasKey = Boolean(keyState?.hint);
+        const usable = hasKey || Boolean(keyState?.hasServerKey);
         const isDefault = state.defaultProvider === provider;
         const selectedModel =
           modelDrafts[provider] ??
@@ -284,7 +290,7 @@ export function SettingsManager({
               isDefault && "border-primary/45",
             )}
           >
-            {isDefault && (
+            {isDefault && usable && (
               <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
                 <Star className="size-3 fill-current" /> {t("settings.active")}
               </span>

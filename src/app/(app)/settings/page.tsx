@@ -50,7 +50,6 @@ export default async function SettingsPage() {
       </div>
 
       <SettingsManager
-        key={JSON.stringify(state)}
         initialState={state}
         initialFreeModels={freeModels}
         defaultEmail={user.email ?? ""}

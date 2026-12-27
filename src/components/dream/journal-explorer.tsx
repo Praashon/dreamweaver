@@ -24,7 +24,14 @@ export type JournalDreamItem = {
 
 type FilterKey = "all" | "favorites" | "hindu" | "general";
 
-export function JournalExplorer({ items }: { items: JournalDreamItem[] }) {
+export function JournalExplorer({
+  items,
+  total,
+}: {
+  items: JournalDreamItem[];
+  /** Every saved dream, which can exceed the loaded `items`. */
+  total: number;
+}) {
   const t = useT();
   const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
@@ -50,10 +57,10 @@ export function JournalExplorer({ items }: { items: JournalDreamItem[] }) {
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
         item.mood.toLowerCase().includes(q) ||
-        item.themes.some((th) => th.toLowerCase().includes(q))
+        item.themes.some((th) => t(`theme.${th}`).toLowerCase().includes(q))
       );
     });
-  }, [items, filter, query]);
+  }, [items, filter, query, t]);
 
   const filters: {
     key: FilterKey;
@@ -95,6 +102,7 @@ export function JournalExplorer({ items }: { items: JournalDreamItem[] }) {
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
+                aria-pressed={active}
                 className={cn(
                   "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                   active
@@ -124,10 +132,17 @@ export function JournalExplorer({ items }: { items: JournalDreamItem[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("dash.searchPlaceholder")}
+            aria-label={t("dash.searchPlaceholder")}
             className="h-9 pl-9 text-xs sm:text-sm"
           />
         </div>
       </div>
+
+      {total > items.length && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t("dash.recentOnly", { n: items.length })}
+        </p>
+      )}
 
       {/* Results */}
       {filtered.length === 0 ? (

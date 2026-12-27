@@ -151,6 +151,7 @@ export const ne: Record<MessageKey, string> = {
   "dash.filter.shastra": "स्वप्न शास्त्र",
   "dash.filter.general": "सामान्य",
   "dash.searchPlaceholder": "सपना, मनोदशा वा विषय खोज्नुहोस्...",
+  "dash.recentOnly": "तपाईंका पछिल्ला {n} सपनामा मात्र खोजिँदै छ।",
   "dash.noMatches": "अहिलेको छनोटसँग मिल्ने कुनै सपना भेटिएन।",
 
   "danger.title": "जोखिमपूर्ण क्षेत्र",
@@ -195,6 +196,7 @@ export const ne: Record<MessageKey, string> = {
   "form.tooShort": "कृपया अलि बढी लेख्नुहोस्, कम्तीमा २० अक्षर।",
   "form.submit": "यो सपनाको अर्थ खोल्नुहोस्",
   "form.preparing": "तपाईंको व्याख्या तयार हुँदै छ... {s} सेकेन्ड",
+  "form.preparingStatus": "तपाईंको व्याख्या तयार हुँदै छ",
   "form.slowOpenRouter":
     "सामान्यभन्दा बढी समय लाग्दै छ। उपलब्ध नभएका मोडेल स्वतः फेरि प्रयास गरिन्छन्।",
   "form.slowOther":

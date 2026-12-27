@@ -241,7 +241,7 @@ export function LensShowcase() {
                 >
                   <span
                     className={cn(
-                      "grid size-12 place-items-center rounded-full border transition-all duration-300 sm:size-13",
+                      "grid size-12 place-items-center rounded-full border transition-all duration-300 group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-ring sm:size-13",
                       active
                         ? "scale-110 border-primary bg-primary text-primary-foreground shadow-[0_0_0_6px_var(--primary-soft)]"
                         : "border-border bg-card text-foreground shadow-sm hover:border-primary/60 hover:text-primary",

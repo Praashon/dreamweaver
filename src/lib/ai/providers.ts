@@ -6,6 +6,16 @@ import type { AiProvider } from "@/lib/types";
 
 type Db = typeof db;
 
+/** The server-wide fallback key. Never send its value to the client. */
+export function serverKeyFor(provider: AiProvider): string | undefined {
+  const envMap: Record<AiProvider, string | undefined> = {
+    gemini: process.env.GEMINI_API_KEY,
+    claude: process.env.ANTHROPIC_API_KEY,
+    openrouter: process.env.OPENROUTER_API_KEY,
+  };
+  return envMap[provider];
+}
+
 /**
  * Resolves the API key for a provider: user's encrypted BYOK key first,
  * then the server-wide env fallback.
@@ -27,12 +37,7 @@ export async function resolveApiKey(
     return decryptSecret(rows[0].encryptedKey);
   }
 
-  const envMap: Record<AiProvider, string | undefined> = {
-    gemini: process.env.GEMINI_API_KEY,
-    claude: process.env.ANTHROPIC_API_KEY,
-    openrouter: process.env.OPENROUTER_API_KEY,
-  };
-  const envKey = envMap[provider];
+  const envKey = serverKeyFor(provider);
   if (!envKey) {
     throw new MissingKeyError(provider);
   }

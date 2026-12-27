@@ -125,7 +125,7 @@ export const en = {
     "Breathing room after pressure, a wider view of what comes next.",
   "home.bento.journalKicker": "Private archive",
   "home.bento.atlasKicker": "Elemental atlas",
-  "home.bento.vaultKicker": "Zero-knowledge vault",
+  "home.bento.vaultKicker": "Encrypted key vault",
   "home.bento.vaultMeta": "AES-256-GCM",
   "home.bento.entry1": "Lanterns along a monsoon river",
   "home.bento.entry2": "Climbing a silent stone staircase",
@@ -154,6 +154,7 @@ export const en = {
   "dash.filter.shastra": "Svapna Shastra",
   "dash.filter.general": "General",
   "dash.searchPlaceholder": "Search dreams, moods, or themes...",
+  "dash.recentOnly": "Searching your {n} most recent dreams.",
   "dash.noMatches": "No dreams match your current filter.",
 
   "danger.title": "Danger zone",
@@ -198,6 +199,7 @@ export const en = {
   "form.tooShort": "Please write a bit more, at least 20 characters.",
   "form.submit": "Explain this dream",
   "form.preparing": "Preparing your reading... {s}s",
+  "form.preparingStatus": "Preparing your reading",
   "form.slowOpenRouter":
     "This is taking longer than usual. Unavailable models are retried automatically.",
   "form.slowOther":

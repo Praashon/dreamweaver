@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * Renders paired light and dark editorial artwork using CSS (`dark:` variants)
  * so theme switches update instantaneously with zero hydration mismatch.
+ * Both stay lazy: preload or eager loading would fetch the hidden theme too.
  */
 export function ThemedArtwork({
   lightSrc,
@@ -26,7 +27,7 @@ export function ThemedArtwork({
         src={lightSrc}
         alt={alt}
         fill
-        priority={priority}
+        fetchPriority={priority ? "high" : undefined}
         unoptimized={lightSrc.endsWith(".svg")}
         sizes={sizes}
         className={cn("block object-cover dark:hidden", className)}
@@ -35,7 +36,7 @@ export function ThemedArtwork({
         src={darkSrc}
         alt={alt}
         fill
-        priority={priority}
+        fetchPriority={priority ? "high" : undefined}
         unoptimized={darkSrc.endsWith(".svg")}
         sizes={sizes}
         className={cn("hidden object-cover dark:block", className)}

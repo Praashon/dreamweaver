@@ -282,7 +282,6 @@ export function DreamForm({ providerLabel }: { providerLabel: string }) {
             {submitting && (
               <div
                 role="status"
-                aria-live="polite"
                 className="flex flex-col items-center gap-3 rounded-xl border border-border bg-muted/40 px-5 py-6 text-center"
               >
                 <div className="relative grid size-14 place-items-center">
@@ -299,7 +298,12 @@ export function DreamForm({ providerLabel }: { providerLabel: string }) {
                     className="animate-breathe-soft size-2.5 rotate-45 bg-primary"
                   />
                 </div>
-                <p className="font-display text-lg font-medium tabular-nums">
+                <p className="sr-only">{t("form.preparingStatus")}</p>
+                {/* Hidden so the ticking seconds are not announced */}
+                <p
+                  aria-hidden="true"
+                  className="font-display text-lg font-medium tabular-nums"
+                >
                   {t("form.preparing", { s: elapsed })}
                 </p>
                 {elapsed >= 20 && (

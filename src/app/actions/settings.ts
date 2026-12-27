@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { userAiKeys, userPrefs } from "@/db/schema";
 import { encryptSecret, keyHint } from "@/lib/crypto";
+import { serverKeyFor } from "@/lib/ai/providers";
 import { requireUser } from "@/lib/auth/guard";
 import { AI_PROVIDERS, type AiProvider } from "@/lib/types";
 import { deleteKeySchema, settingsSchemaFor } from "@/lib/validation";
@@ -14,6 +15,8 @@ export type KeyState = {
   provider: AiProvider;
   hint: string;
   updatedAt: string;
+  /** The server has a fallback key, so this works without the user's own. */
+  hasServerKey: boolean;
 };
 
 export type SettingsState = {
@@ -50,6 +53,7 @@ export async function getSettingsState(): Promise<SettingsState> {
       provider,
       hint: row?.keyHint ?? "",
       updatedAt: row?.updatedAt?.toISOString() ?? "",
+      hasServerKey: Boolean(serverKeyFor(provider)),
     };
   });
 

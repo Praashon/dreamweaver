@@ -21,26 +21,25 @@ export function LensChooser({
 }) {
   const t = useT();
   const [hovered, setHovered] = useState<DreamLens | null>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  // showModal() supplies the focus trap, focus restore, Escape and top layer.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onCancel]);
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
-      if (backdropRef.current) {
+      if (dialogRef.current) {
         gsap.fromTo(
-          backdropRef.current,
+          dialogRef.current,
           { opacity: 0 },
           { opacity: 1, duration: 0.25, ease: "power2.out" },
         );
@@ -64,16 +63,13 @@ export function LensChooser({
     return () => ctx.revert();
   }, [open]);
 
-  if (!open) return null;
-
   return (
-    <div
-      ref={backdropRef}
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby="lens-chooser-title"
-      className="fixed inset-0 z-[60] grid place-items-center bg-foreground/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none place-items-center bg-foreground/40 p-4 text-foreground backdrop-blur-sm backdrop:bg-transparent open:grid"
       onClick={onCancel}
+      onClose={onCancel}
     >
       <div
         ref={panelRef}
@@ -222,6 +218,6 @@ export function LensChooser({
           </span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

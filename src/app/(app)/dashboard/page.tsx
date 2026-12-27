@@ -214,7 +214,7 @@ export default async function DashboardPage() {
           </Card>
         </Reveal>
       ) : (
-        <JournalExplorer items={explorerItems} />
+        <JournalExplorer items={explorerItems} total={total} />
       )}
     </div>
   );
