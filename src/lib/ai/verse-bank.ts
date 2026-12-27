@@ -1,0 +1,210 @@
+export type BankVerse = {
+  /** Stable slug the model picks by. Never reuse or rename one. */
+  id: string;
+  source: string;
+  sanskrit: string;
+  /** Plain-English gloss. */
+  meaning: string;
+  /** Cue the model matches a dream against. The only verse text it is sent. */
+  whenToUse: string;
+  /** Set to true once the verse, citation and gloss are checked against an edition. */
+  verified: boolean;
+};
+
+/**
+ * The only verses a reading may show. The model picks ids, and everything the
+ * reader sees comes from here, so scripture is never generated.
+ */
+export const VERSE_BANK: BankVerse[] = [
+  {
+    // Review first: Who is addressed and the last line are read in different ways. Also check the spelling निरृत्या against निर्ऋत्या.
+    id: "rv-10-164-1",
+    source: "Rig Veda 10.164.1",
+    sanskrit: "अपेहि मनसस्पतेऽप क्राम परश्चर। परो निरृत्या आ चक्ष्व बहुधा जीवतो मनः॥",
+    meaning: "Go away, lord of the mind. Leave and wander far off. Tell Nirriti (the power of ruin), far from here, that the mind of a living person turns to many things.",
+    whenToUse: "bad dreams, nightmares, wanting a bad dream to go away",
+    verified: false,
+  },
+  {
+    id: "rv-7-59-12",
+    source: "Rig Veda 7.59.12",
+    sanskrit: "त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥",
+    meaning: "We worship the three-eyed one, fragrant, who makes life thrive. May he free us from death, as a ripe fruit comes off its stem, but not from immortality.",
+    whenToUse: "fear of death, illness, danger, asking for protection",
+    verified: false,
+  },
+  {
+    id: "rv-3-62-10",
+    source: "Rig Veda 3.62.10",
+    sanskrit: "तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि। धियो यो नः प्रचोदयात्॥",
+    meaning: "We meditate on the splendid light of the divine Savitr (the sun). May he guide our minds.",
+    whenToUse: "sun, light, dawn, confusion, seeking a clear mind",
+    verified: false,
+  },
+  {
+    id: "bu-1-3-28",
+    source: "Brihadaranyaka Upanishad 1.3.28",
+    sanskrit: "असतो मा सद्गमय। तमसो मा ज्योतिर्गमय। मृत्योर्मामृतं गमय॥",
+    meaning: "Lead me from the unreal to the real. Lead me from darkness to light. Lead me from death to immortality.",
+    whenToUse: "darkness, being lost, moving from fear to peace",
+    verified: false,
+  },
+  {
+    // Review first: Some editions may number this 5.2.8.
+    id: "chu-5-2-9",
+    source: "Chandogya Upanishad 5.2.9",
+    sanskrit: "यदा कर्मसु काम्येषु स्त्रियं स्वप्नेषु पश्यति। समृद्धिं तत्र जानीयात्तस्मिन्स्वप्ननिदर्शने॥",
+    meaning: "If a person doing a rite for something they wish for sees a woman in a dream, they should know from that dream that it will succeed.",
+    whenToUse: "a woman appearing in a dream, hopes for success, a good sign",
+    verified: false,
+  },
+  {
+    // Review first: Technical terms are kept literal.
+    id: "mandukya-4",
+    source: "Mandukya Upanishad 4",
+    sanskrit: "स्वप्नस्थानोऽन्तःप्रज्ञः सप्ताङ्ग एकोनविंशतिमुखः प्रविविक्तभुक्तैजसो द्वितीयः पादः॥",
+    meaning: "The second quarter of the self is Taijasa, whose place is the dream state. It is aware of what is within, has seven limbs and nineteen mouths, and experiences subtle things.",
+    whenToUse: "what dreaming is, a very vivid inner world, knowing you are dreaming",
+    verified: false,
+  },
+  {
+    id: "katha-1-3-14",
+    source: "Katha Upanishad 1.3.14",
+    sanskrit: "उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत। क्षुरस्य धारा निशिता दुरत्यया दुर्गं पथस्तत्कवयो वदन्ति॥",
+    meaning: "Arise, awake, go to the great teachers and learn. The wise say the path is hard to walk, like the sharp edge of a razor.",
+    whenToUse: "waking up, a hard path, climbing, a call to act",
+    verified: false,
+  },
+  {
+    id: "isha-1",
+    source: "Isha Upanishad 1",
+    sanskrit: "ईशा वास्यमिदं सर्वं यत्किञ्च जगत्यां जगत्। तेन त्यक्तेन भुञ्जीथा मा गृधः कस्यस्विद्धनम्॥",
+    meaning: "Everything that moves in this world is filled by the Lord. Enjoy it by letting go. Do not crave anyone's wealth.",
+    whenToUse: "money, belongings, greed, losing things, nature",
+    verified: false,
+  },
+  {
+    // Review first: A non-dual (Advaita) teaching. Other schools read it differently.
+    id: "karika-2-31",
+    source: "Mandukya Karika of Gaudapada 2.31",
+    sanskrit: "स्वप्नमाये यथा दृष्टे गन्धर्वनगरं यथा। तथा विश्वमिदं दृष्टं वेदान्तेषु विचक्षणैः॥",
+    meaning: "As a dream, a magic show, or a city in the clouds is seen, so the wise in Vedanta see this whole world.",
+    whenToUse: "strange or unreal scenes, illusion, asking what is real",
+    verified: false,
+  },
+  {
+    id: "bg-2-14",
+    source: "Bhagavad Gita 2.14",
+    sanskrit: "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः। आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत॥",
+    meaning: "Contact with the world brings cold and heat, pleasure and pain. These come and go and do not last. Bear them patiently.",
+    whenToUse: "passing pain, mood changes, discomfort, needing patience",
+    verified: false,
+  },
+  {
+    id: "bg-2-20",
+    source: "Bhagavad Gita 2.20",
+    sanskrit: "न जायते म्रियते वा कदाचिन्नायं भूत्वा भविता वा न भूयः। अजो नित्यः शाश्वतोऽयं पुराणो न हन्यते हन्यमाने शरीरे॥",
+    meaning: "The self is never born and never dies. It is unborn, eternal, and ancient. It is not killed when the body is killed.",
+    whenToUse: "your own death, dying, being attacked",
+    verified: false,
+  },
+  {
+    id: "bg-2-22",
+    source: "Bhagavad Gita 2.22",
+    sanskrit: "वासांसि जीर्णानि यथा विहाय नवानि गृह्णाति नरोऽपराणि। तथा शरीराणि विहाय जीर्णान्यन्यानि संयाति नवानि देही॥",
+    meaning: "As a person puts away worn-out clothes and puts on new ones, the self leaves worn-out bodies and enters new ones.",
+    whenToUse: "loved ones who have died, ancestors, clothes, big change",
+    verified: false,
+  },
+  {
+    id: "bg-2-47",
+    source: "Bhagavad Gita 2.47",
+    sanskrit: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥",
+    meaning: "You have a right to your work, but never to its results. Do not act only for the results, and do not cling to doing nothing.",
+    whenToUse: "work, exams, failure, worry about results",
+    verified: false,
+  },
+  {
+    id: "bg-2-69",
+    source: "Bhagavad Gita 2.69",
+    sanskrit: "या निशा सर्वभूतानां तस्यां जागर्ति संयमी। यस्यां जाग्रति भूतानि सा निशा पश्यतो मुनेः॥",
+    meaning: "What is night for all beings is when the self-controlled person is awake. When beings are awake, it is night for the sage who sees.",
+    whenToUse: "night, being awake while others sleep, seeing what others miss",
+    verified: false,
+  },
+  {
+    id: "bg-6-16",
+    source: "Bhagavad Gita 6.16",
+    sanskrit: "नात्यश्नतस्तु योगोऽस्ति न चैकान्तमनश्नतः। न चातिस्वप्नशीलस्य जाग्रतो नैव चार्जुन॥",
+    meaning: "Yoga is not for one who eats too much or nothing at all, nor for one who sleeps too much or stays awake too long.",
+    whenToUse: "poor sleep, food, tiredness, excess",
+    verified: false,
+  },
+  {
+    id: "bg-6-17",
+    source: "Bhagavad Gita 6.17",
+    sanskrit: "युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु। युक्तस्वप्नावबोधस्य योगो भवति दुःखहा॥",
+    meaning: "For one who is balanced in food, rest, work, sleep, and waking, yoga ends sorrow.",
+    whenToUse: "restless sleep, stress, needing balance",
+    verified: false,
+  },
+  {
+    id: "bg-9-22",
+    source: "Bhagavad Gita 9.22",
+    sanskrit: "अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते। तेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम्॥",
+    meaning: "For those who worship me and think of nothing else, always devoted, I bring what they need and protect what they have.",
+    whenToUse: "a deity or temple, feeling alone, needing care",
+    verified: false,
+  },
+  {
+    // Review first: स्वप्न is often read as sleep here, not dreams. The tone may also feel harsh.
+    id: "bg-18-35",
+    source: "Bhagavad Gita 18.35",
+    sanskrit: "यया स्वप्नं भयं शोकं विषादं मदमेव च। न विमुञ्चति दुर्मेधा धृतिः सा पार्थ तामसी॥",
+    meaning: "The resolve by which an unwise person will not give up sleep, fear, grief, despair, and pride is dark (tamasic).",
+    whenToUse: "holding on to fear or grief, dreams that keep coming back",
+    verified: false,
+  },
+  {
+    // Review first: Schools differ on what giving up all dharmas means.
+    id: "bg-18-66",
+    source: "Bhagavad Gita 18.66",
+    sanskrit: "सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज। अहं त्वा सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः॥",
+    meaning: "Give up all duties and take refuge in me alone. I will free you from all sins. Do not grieve.",
+    whenToUse: "guilt, being chased, feeling helpless, seeking refuge",
+    verified: false,
+  },
+  {
+    id: "ashtavakra-1-11",
+    source: "Ashtavakra Gita 1.11",
+    sanskrit: "मुक्ताभिमानी मुक्तो हि बद्धो बद्धाभिमान्यपि। किंवदन्तीह सत्येयं या मतिः सा गतिर्भवेत्॥",
+    meaning: "One who thinks of themselves as free is free, and one who thinks of themselves as bound is bound. The saying is true: as you think, so you become.",
+    whenToUse: "being trapped or tied up, flying, freedom, self-doubt",
+    verified: false,
+  },
+  {
+    id: "ys-1-38",
+    source: "Yoga Sutras 1.38",
+    sanskrit: "स्वप्ननिद्राज्ञानालम्बनं वा॥",
+    meaning: "The mind also becomes steady by resting on the insight that comes from dream or sleep.",
+    whenToUse: "a calm or meaningful dream, meditation, a restless mind",
+    verified: false,
+  },
+  {
+    // Review first: Several names, above all वीरहा, are explained in more than one way.
+    id: "vishnu-sahasranama",
+    source: "Vishnu Sahasranama, Mahabharata, Anushasana Parva",
+    sanskrit: "उत्तारणो दुष्कृतिहा पुण्यो दुःस्वप्ननाशनः। वीरहा रक्षणः सन्तो जीवनः पर्यवस्थितः॥",
+    meaning: "Names of Vishnu: the one who carries us across, destroyer of wrongdoing, the pure one, destroyer of bad dreams, slayer of the mighty, protector, the good, giver of life, the one present everywhere.",
+    whenToUse: "bad dreams, nightmares, seeking protection from Vishnu",
+    verified: false,
+  },
+  {
+    id: "ramcharitmanas-bala",
+    source: "Ramcharitmanas, Bala Kanda (Awadhi)",
+    sanskrit: "मंगल भवन अमंगल हारी। द्रवउ सो दसरथ अजिर बिहारी॥",
+    meaning: "The home of all that is good and remover of all that is bad, may he who played in Dasharatha's courtyard be kind to me.",
+    whenToUse: "bad omens, fear of bad luck, Rama, childhood, home",
+    verified: false,
+  },
+];

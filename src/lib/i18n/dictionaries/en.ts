@@ -484,9 +484,9 @@ export const en = {
   "fallback.advice":
     "Write down the first thing you remember when you wake up tomorrow.",
   "fallback.shlokaRelevance": "This verse speaks to the heart of your dream.",
-  "fallback.tradition": "Shastra",
+  "fallback.tradition": "Traditional summary",
   "fallback.scriptureNote":
-    "Drawn from svapna shastra as found in the Puranas and Nirnaya Sindhu.",
+    "Verses come from a fixed collection. Other notes are traditional summaries, not quotations.",
 } as const;
 
 export type MessageKey = keyof typeof en;

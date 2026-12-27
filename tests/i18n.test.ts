@@ -128,7 +128,9 @@ test("merging a translation never touches numbers, enums, emoji or Sanskrit", ()
     emotionLabels: ["शान्ति"],
     symbols: [{ name: "नदी", meaning: "परिवर्तन" }],
     cosmicAdvice: "आराम गर्नुहोस्।",
-    shlokas: [{ meaning: "हामीले सोम पियौं।", relevance: "मिल्छ।" }],
+    shlokas: [
+      { meaning: "हामीले सोम पियौं।", relevance: "मिल्छ।", sanskrit: "नकली", source: "Fake 1.1" },
+    ],
     shastraRefs: [],
     scriptureNote: "",
   });

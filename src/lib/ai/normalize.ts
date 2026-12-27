@@ -10,6 +10,7 @@ import type {
 } from "@/lib/types";
 import type { Locale } from "@/lib/i18n/config";
 import { translate, type MessageKey } from "@/lib/i18n/translate";
+import { VERSE_BANK } from "./verse-bank";
 
 const THEMES: DreamTheme[] = [
   "flight",
@@ -48,8 +49,6 @@ const ALLOWED_EMOJI = new Set([
   "🥰",
   "🌙",
 ]);
-
-const DEVANAGARI = /[\u0900-\u097F]/;
 
 function clean(value: string): string {
   return value
@@ -97,35 +96,46 @@ export function extractJson(text: string): unknown {
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
+const VERSES = new Map(VERSE_BANK.map((verse) => [verse.id, verse]));
+
 /**
- * Shloka guard: only keep verses that carry real Sanskrit (Devanagari),
- * a source, and a meaning. Never let the model pass off prose as scripture.
+ * Shloka guard: the model only picks ids. Sanskrit, source and meaning come
+ * from the verse bank, and unknown or repeated ids are dropped.
  */
 function normalizeShlokas(raw: unknown, fb: (key: MessageKey) => string): Shloka[] {
   if (!Array.isArray(raw)) return [];
-  const out: Shloka[] = [];
-  for (const item of raw.slice(0, 4)) {
+  const picked = new Map<string, Shloka>();
+  for (const item of raw) {
     if (typeof item !== "object" || item === null) continue;
     const o = item as Record<string, unknown>;
-    const sanskrit = str(o.sanskrit, "");
-    const source = sanitize(str(o.source, ""));
-    const meaning = sanitize(str(o.meaning, ""));
-    if (!DEVANAGARI.test(sanskrit) || !source || !meaning) continue;
-    if (sanskrit.length < 12) continue;
-    out.push({
-      source,
-      sanskrit: clean(sanskrit),
-      meaning,
+    const verse = VERSES.get(str(o.id, ""));
+    if (!verse || picked.has(verse.id)) continue;
+    picked.set(verse.id, {
+      source: verse.source,
+      sanskrit: verse.sanskrit,
+      meaning: verse.meaning,
       relevance: sanitize(str(o.relevance, fb("fallback.shlokaRelevance"))),
     });
-    if (out.length >= 3) break;
+    if (picked.size >= 3) break;
   }
-  return out;
+  return [...picked.values()];
 }
 
+/** Kinds of text a summary may be filed under. "Shastra" covers anything else. */
+export const SHASTRA_SOURCES = [
+  "Svapna shastra",
+  "Purana",
+  "Nibandha",
+  "Veda",
+  "Upanishad",
+  "Itihasa",
+  "Ayurveda",
+  "Shastra",
+];
+
 /**
- * Paraphrased references need a source and a teaching. Optional: a missing
- * list never fails the reading, since shlokas already carry the hard check.
+ * Traditional summaries, never citations: the source is limited to a kind of
+ * text and the label is ours. Optional, so a missing list never fails the reading.
  */
 function normalizeShastraRefs(raw: unknown, fb: (key: MessageKey) => string): ShastraRef[] {
   if (!Array.isArray(raw)) return [];
@@ -133,12 +143,11 @@ function normalizeShastraRefs(raw: unknown, fb: (key: MessageKey) => string): Sh
   for (const item of raw) {
     if (typeof item !== "object" || item === null) continue;
     const o = item as Record<string, unknown>;
-    const source = sanitize(str(o.source, ""));
     const teaching = sanitize(str(o.teaching, ""));
-    if (!source || !teaching) continue;
+    if (!teaching) continue;
     out.push({
-      source,
-      tradition: sanitize(str(o.tradition, fb("fallback.tradition"))),
+      source: pick(o.source, SHASTRA_SOURCES, "Shastra"),
+      tradition: fb("fallback.tradition"),
       teaching,
       relevance: sanitize(str(o.relevance, "")),
     });
@@ -214,7 +223,7 @@ export function normalizeInterpretation(
 
   if (lens === "hindu" && shlokas.length === 0) {
     throw new Error(
-      "No usable shlokas came back. The model would not quote scripture it was unsure about. Try again."
+      "No verse from the verse bank was chosen. Try again."
     );
   }
 
@@ -240,10 +249,6 @@ export function normalizeInterpretation(
     shlokas: shlokas.length > 0 ? shlokas : undefined,
     shastraRefs: shastraRefs.length > 0 ? shastraRefs : undefined,
     scriptureNote:
-      lens === "hindu"
-        ? sanitize(
-            str(o.scriptureNote, fb("fallback.scriptureNote"))
-          )
-        : undefined,
+      lens === "hindu" ? fb("fallback.scriptureNote") : undefined,
   };
 }

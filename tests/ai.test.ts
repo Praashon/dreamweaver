@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { withDeadline } from "../src/lib/ai/deadline";
 import { groqClient } from "../src/lib/ai/http";
+import { normalizeInterpretation } from "../src/lib/ai/normalize";
+import { HINDU_SYSTEM_PROMPT } from "../src/lib/ai/prompt";
+import { VERSE_BANK } from "../src/lib/ai/verse-bank";
 import { toAiProvider } from "../src/lib/types";
 import { generateInterpretation } from "../src/lib/ai/generate";
 import {
@@ -508,4 +511,88 @@ test("retired or missing providers fall back to Gemini", () => {
   assert.equal(toAiProvider("claude"), "gemini");
   assert.equal(toAiProvider(null), "gemini");
   assert.equal(toAiProvider("groq"), "groq");
+});
+
+const hinduReading = (over: Record<string, unknown>) =>
+  normalizeInterpretation({ ...fixture, ...over }, "hindu");
+const fromBank = (id: string, relevance: string) => {
+  const { source, sanskrit, meaning } = VERSE_BANK.find((v) => v.id === id)!;
+  return { source, sanskrit, meaning, relevance };
+};
+
+test("verse ids resolve to the bank and spoofed scripture is ignored", () => {
+  const { shlokas } = hinduReading({
+    shlokas: [
+      {
+        id: "bg-2-22",
+        relevance: "It fits.",
+        source: "Garuda Purana, dream omens chapter",
+        sanskrit: "नकली श्लोक नकली श्लोक",
+        meaning: "Invented",
+      },
+      { id: "rv-10-164-1", relevance: "It helps." },
+    ],
+  });
+  assert.deepEqual(shlokas, [
+    fromBank("bg-2-22", "It fits."),
+    fromBank("rv-10-164-1", "It helps."),
+  ]);
+});
+
+test("unknown verse ids are dropped without using up the limit", () => {
+  const { shlokas } = hinduReading({
+    shlokas: [
+      { id: "garuda-purana-1", relevance: "x" },
+      { id: "constructor", relevance: "x" },
+      { source: "Rig Veda 1.1.1", sanskrit: "अग्निमीळे पुरोहितं", meaning: "x" },
+      null,
+      { id: "bg-2-20", relevance: "Kept." },
+    ],
+  });
+  assert.deepEqual(shlokas, [fromBank("bg-2-20", "Kept.")]);
+  assert.throws(
+    () => hinduReading({ shlokas: [{ id: "invented", relevance: "x" }] }),
+    /verse bank/,
+  );
+});
+
+test("duplicate verse ids are kept once and at most three verses are shown", () => {
+  const pick = (id: string) => ({ id, relevance: id });
+  const { shlokas } = hinduReading({
+    shlokas: ["bg-2-20", "bg-2-20", "isha-1", "ys-1-38", "bg-2-14"].map(pick),
+  });
+  assert.deepEqual(
+    shlokas!.map((s) => s.relevance),
+    ["bg-2-20", "isha-1", "ys-1-38"],
+  );
+});
+
+test("the model cannot set citations on summaries or the scripture note", () => {
+  const result = hinduReading({
+    shlokas: [{ id: "isha-1", relevance: "x" }],
+    shastraRefs: [
+      { source: "Garuda Purana, dream omens chapter", tradition: "Purana 1.2", teaching: "A." },
+      { source: "Purana", teaching: "B." },
+    ],
+    scriptureNote: "Based on Agni Purana 229.",
+  });
+  assert.deepEqual(
+    result.shastraRefs!.map((r) => [r.tradition, r.source]),
+    [
+      ["Traditional summary", "Shastra"],
+      ["Traditional summary", "Purana"],
+    ],
+  );
+  assert.doesNotMatch(result.scriptureNote!, /Agni/);
+});
+
+test("the prompt lists every verse id once and sends no Sanskrit", () => {
+  assert.equal(new Set(VERSE_BANK.map((v) => v.id)).size, 23);
+  for (const verse of VERSE_BANK)
+    assert.equal(
+      HINDU_SYSTEM_PROMPT.split(`- ${verse.id}: ${verse.whenToUse}\n`).length,
+      2,
+      verse.id,
+    );
+  assert.doesNotMatch(HINDU_SYSTEM_PROMPT, /[\u0900-\u097F]/);
 });

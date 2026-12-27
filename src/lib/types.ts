@@ -38,11 +38,11 @@ export type DreamSymbol = {
   element: DreamElement;
 };
 
-/** A paraphrased teaching from a text that is not quoted word for word. */
+/** A traditional summary, not a citation. Older readings may hold model-written sources. */
 export type ShastraRef = {
-  /** Text and section, e.g. "Agni Purana, svapnadhyaya" */
+  /** Kind of text, e.g. "Purana" */
   source: string;
-  /** Which kind of text, e.g. "Purana", "Nibandha", "Svapna shastra", "Veda" */
+  /** Label shown before the source, e.g. "Traditional summary" */
   tradition: string;
   /** Plain English summary of what the text teaches on this topic */
   teaching: string;
