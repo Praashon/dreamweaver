@@ -68,13 +68,17 @@ export function LensChooser({
       ref={dialogRef}
       aria-labelledby="lens-chooser-title"
       className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none place-items-center bg-foreground/40 p-4 text-foreground backdrop-blur-sm backdrop:bg-transparent open:grid"
-      onClick={onCancel}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
       onClose={onCancel}
     >
       <div
         ref={panelRef}
         className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl sm:p-8"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="manuscript-rule mb-4 max-w-[8rem]">
           <span
